@@ -18,6 +18,11 @@ class Disertante extends Model
         ];
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function eventos()
     {
         return $this->belongsToMany(Evento::class, 'disertante_evento')

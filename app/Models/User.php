@@ -54,6 +54,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Evento::class, 'organizador_id');
     }
 
+    public function disertante()
+    {
+        return $this->hasOne(Disertante::class);
+    }
+
     public function inscripciones()
     {
         return $this->hasMany(Inscripcion::class);
