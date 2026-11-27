@@ -96,4 +96,20 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_el_dni_se_carga_desde_el_perfil()
+    {
+        $user = User::factory()->create();
+        User::factory()->create(['dni' => '40111222']);
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'dni' => '40111222'])
+            ->assertSessionHasErrors(['dni' => 'Ya hay una cuenta con ese DNI.']);
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'dni' => '39888777'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('39888777', $user->fresh()->dni);
+    }
 }

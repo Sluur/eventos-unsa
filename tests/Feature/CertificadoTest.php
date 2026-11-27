@@ -155,4 +155,15 @@ class CertificadoTest extends TestCase
             ->assertSessionHasErrors(['comentario' => 'Escribí un comentario.']);
         $this->assertFalse($inscripcion->encuesta()->exists());
     }
+
+    public function test_sin_dni_pide_completarlo_antes_del_certificado()
+    {
+        $alejandro = $this->usuario('alejandro@eventos.test');
+        $alejandro->update(['dni' => null]);
+        $inscripcion = $this->inscripcion('Taller de Linux desde cero', 'alejandro@eventos.test');
+
+        $this->actingAs($alejandro)->get("/inscripciones/{$inscripcion->id}/certificado")
+            ->assertRedirect('/settings/profile')
+            ->assertSessionHas('error', 'Para descargar el certificado, primero completá tu DNI.');
+    }
 }

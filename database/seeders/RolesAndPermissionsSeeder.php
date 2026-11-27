@@ -69,12 +69,12 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         $usuarios = [
-            ['name' => 'Rodrigo Haro', 'email' => 'rodrigo@eventos.test', 'rol' => 'admin'],
-            ['name' => 'Neo', 'email' => 'organizador@eventos.test', 'rol' => 'organizador'],
-            ['name' => 'Oriana Figueroa', 'email' => 'oriana@eventos.test', 'rol' => 'alumno'],
-            ['name' => 'Alejandro Haro', 'email' => 'alejandro@eventos.test', 'rol' => 'alumno'],
-            ['name' => 'Franco Castilla', 'email' => 'franco@eventos.test', 'rol' => 'alumno'],
-            ['name' => 'Diego Rodríguez', 'email' => 'diego@eventos.test', 'rol' => 'disertante'],
+            ['name' => 'Rodrigo Haro', 'email' => 'rodrigo@eventos.test', 'dni' => '30111222', 'rol' => 'admin'],
+            ['name' => 'Neo', 'email' => 'organizador@eventos.test', 'dni' => '31222333', 'rol' => 'organizador'],
+            ['name' => 'Oriana Figueroa', 'email' => 'oriana@eventos.test', 'dni' => '43111222', 'rol' => 'alumno'],
+            ['name' => 'Alejandro Haro', 'email' => 'alejandro@eventos.test', 'dni' => '44222333', 'rol' => 'alumno'],
+            ['name' => 'Franco Castilla', 'email' => 'franco@eventos.test', 'dni' => '43555666', 'rol' => 'alumno'],
+            ['name' => 'Diego Rodríguez', 'email' => 'diego@eventos.test', 'dni' => '28333444', 'rol' => 'disertante'],
         ];
 
         foreach ($usuarios as $datos) {
@@ -82,6 +82,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['name'],
+                    'dni' => $datos['dni'],
                     'password' => Hash::make('password'),
                     'email_verified_at' => now(),
                 ]

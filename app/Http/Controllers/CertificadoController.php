@@ -25,6 +25,12 @@ class CertificadoController extends Controller
                 ->with('error', 'Antes de descargar el certificado, respondé la encuesta del evento.');
         }
 
+        if ($inscripcion->user && !$inscripcion->user->dni) {
+            return redirect()
+                ->route('profile.edit')
+                ->with('error', 'Para descargar el certificado, primero completá tu DNI.');
+        }
+
         $evento = $inscripcion->evento->load(['categoria', 'lugar', 'disertantes', 'organizador']);
 
         $pdf = Pdf::loadView('pdf.certificado', [

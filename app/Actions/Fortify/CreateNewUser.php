@@ -22,11 +22,12 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-        ])->validate();
+        ], $this->dniMessages())->validate();
 
         $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
+            'dni' => $input['dni'],
             'password' => $input['password'],
         ]);
 

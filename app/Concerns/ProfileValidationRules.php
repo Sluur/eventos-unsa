@@ -19,6 +19,28 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
+            'dni' => $this->dniRules($userId),
+        ];
+    }
+
+    // al registrarse es obligatorio, los usuarios que ya existian lo completan desde el perfil
+    protected function dniRules(?int $userId = null): array
+    {
+        return [
+            $userId === null ? 'required' : 'nullable',
+            'regex:/^\d{7,8}$/',
+            $userId === null
+                ? Rule::unique(User::class)
+                : Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+
+    protected function dniMessages(): array
+    {
+        return [
+            'dni.required' => 'Ingresá tu DNI.',
+            'dni.regex' => 'El DNI tiene que tener 7 u 8 números, sin puntos.',
+            'dni.unique' => 'Ya hay una cuenta con ese DNI.',
         ];
     }
 

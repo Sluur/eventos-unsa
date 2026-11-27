@@ -34,7 +34,7 @@ export default function Profile({
                 <Heading
                     variant="small"
                     title="Perfil"
-                    description="Actualizá tu nombre y tu correo electrónico"
+                    description="Actualizá tu nombre, tu correo electrónico y tu DNI"
                 />
 
                 <Form
@@ -82,6 +82,26 @@ export default function Profile({
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="dni">DNI</Label>
+
+                                <Input
+                                    id="dni"
+                                    inputMode="numeric"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.dni ?? ''}
+                                    name="dni"
+                                    placeholder="Sin puntos"
+                                />
+
+                                <p className="text-sm text-muted-foreground">Figura en tus certificados de asistencia.</p>
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.dni}
                                 />
                             </div>
 
