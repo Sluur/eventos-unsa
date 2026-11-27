@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { formatearFecha } from '@/lib/fechas';
+import { formatearFecha, registroAsistencia } from '@/lib/fechas';
 import type { BreadcrumbItem } from '@/types';
 
 interface Evento {
@@ -22,6 +22,8 @@ interface Evento {
 interface Inscripto {
     id: number;
     asistio: boolean;
+    asistencia_marcada_at: string | null;
+    asistencia_via: string | null;
     user: { id: number; name: string; email: string } | null;
     nombre_invitado: string | null;
     apellido_invitado: string | null;
@@ -91,6 +93,7 @@ export default function Asistencia({ evento, inscriptos }: Props) {
                                         </TableHead>
                                         <TableHead>Nombre</TableHead>
                                         <TableHead className="hidden md:table-cell">Email</TableHead>
+                                        <TableHead className="pr-6">Registro</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -113,6 +116,9 @@ export default function Asistencia({ evento, inscriptos }: Props) {
                                             </TableCell>
                                             <TableCell className="hidden text-muted-foreground md:table-cell">
                                                 {emailInscripto(inscripcion)}
+                                            </TableCell>
+                                            <TableCell className="pr-6 text-muted-foreground">
+                                                {registroAsistencia(inscripcion) ?? '-'}
                                             </TableCell>
                                         </TableRow>
                                     ))}

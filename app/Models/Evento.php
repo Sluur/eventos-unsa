@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class Evento extends Model
 {
@@ -138,6 +139,22 @@ class Evento extends Model
     public function terminado(): bool
     {
         return $this->fecha_fin->isPast();
+    }
+
+    public function inicioAsistenciaQr()
+    {
+        return $this->fecha_inicio->copy()->subMinutes(15);
+    }
+
+    public function asistenciaQrAbierta(): bool
+    {
+        return $this->estado !== 'cancelado' && now()->between($this->inicioAsistenciaQr(), $this->fecha_fin);
+    }
+
+    // vence rapido para que una foto del qr no sirva despues
+    public function urlAsistenciaQr(): string
+    {
+        return URL::temporarySignedRoute('asistencia.qr', now()->addSeconds(90), ['evento' => $this->id]);
     }
 
     public function horario(): string

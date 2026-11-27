@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { capitalizar, formatearFecha, formatearFechaLarga, horario, formatearDia } from '@/lib/fechas';
+import { capitalizar, formatearFecha, formatearFechaLarga, horario, formatearDia, registroAsistencia } from '@/lib/fechas';
 import type { BreadcrumbItem } from '@/types';
 
 interface Disertante {
@@ -64,6 +64,8 @@ interface Evento {
 interface Inscripto {
     id: number;
     asistio: boolean;
+    asistencia_marcada_at: string | null;
+    asistencia_via: string | null;
     created_at: string;
     user: { id: number; name: string; email: string } | null;
     nombre_invitado: string | null;
@@ -612,9 +614,14 @@ export default function Show({
                                             </TableCell>
                                             <TableCell className="pr-6">
                                                 {inscripcion.asistio ? (
-                                                    <Badge className="border-transparent bg-primary/10 text-primary">
-                                                        Asistió
-                                                    </Badge>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <Badge className="border-transparent bg-primary/10 text-primary">
+                                                            Asistió
+                                                        </Badge>
+                                                        {registroAsistencia(inscripcion) && (
+                                                            <span className="text-sm text-muted-foreground">{registroAsistencia(inscripcion)}</span>
+                                                        )}
+                                                    </div>
                                                 ) : (
                                                     <span className="text-muted-foreground">-</span>
                                                 )}

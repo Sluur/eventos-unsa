@@ -301,6 +301,8 @@ class DemoCharlaSeeder extends Seeder
                 'evento_id' => $evento->id,
                 'estado' => 'confirmada',
                 'asistio' => $asistio,
+                'asistencia_marcada_at' => $asistio ? $evento->fecha_inicio->copy()->addMinutes(5) : null,
+                'asistencia_via' => $asistio ? 'manual' : null,
             ]);
         }
     }

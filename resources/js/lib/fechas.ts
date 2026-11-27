@@ -35,6 +35,11 @@ export const formatearHora = (fecha: string) =>
 
 export const horario = (inicio: string, fin: string) => `${formatearHora(inicio)} a ${formatearHora(fin)}`;
 
+export const registroAsistencia = (inscripcion: { asistencia_marcada_at: string | null; asistencia_via: string | null }) =>
+    inscripcion.asistencia_marcada_at
+        ? `${formatearHora(inscripcion.asistencia_marcada_at)} · ${inscripcion.asistencia_via === 'qr' ? 'QR' : 'Manual'}`
+        : null;
+
 export const diaDelMes = (fecha: string) =>
     new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit' });
 

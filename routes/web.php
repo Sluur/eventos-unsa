@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AsistenciaController;
+use App\Http\Controllers\AsistenciaQrController;
 use App\Http\Controllers\CarteleraController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CertificadoController;
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('mis-inscripciones', [MisInscripcionesController::class, 'index'])->name('mis-inscripciones');
+    Route::get('asistencia/qr/{evento}', [AsistenciaQrController::class, 'marcar'])->middleware('throttle:10,1')->name('asistencia.qr');
     Route::get('mis-eventos', [MisEventosController::class, 'index'])->name('mis-eventos');
     Route::get('eventos/exportar', [EventoController::class, 'exportar'])->name('eventos.exportar');
     Route::resource('eventos', EventoController::class);

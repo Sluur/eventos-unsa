@@ -27,6 +27,8 @@ class Inscripcion extends Model
         'evento_id',
         'estado',
         'asistio',
+        'asistencia_marcada_at',
+        'asistencia_via',
         'archivo',
         'motivo_rechazo',
         'revisado_por',
@@ -38,6 +40,7 @@ class Inscripcion extends Model
     {
         return [
             'asistio' => 'boolean',
+            'asistencia_marcada_at' => 'datetime',
             'revisado_at' => 'datetime',
             'recordatorio_enviado_at' => 'datetime',
         ];

@@ -45,8 +45,11 @@ class AsistenciaController extends Controller
         DB::transaction(function () use ($evento, $presentes) {
             $confirmadas = $evento->inscripciones()->where('estado', 'confirmada');
 
-            (clone $confirmadas)->update(['asistio' => false]);
-            (clone $confirmadas)->whereIn('id', $presentes)->update(['asistio' => true]);
+            // los que ya estaban presentes conservan la hora y el medio con que se marcaron
+            (clone $confirmadas)->whereNotIn('id', $presentes)
+                ->update(['asistio' => false, 'asistencia_marcada_at' => null, 'asistencia_via' => null]);
+            (clone $confirmadas)->whereIn('id', $presentes)->where('asistio', false)
+                ->update(['asistio' => true, 'asistencia_marcada_at' => now(), 'asistencia_via' => 'manual']);
 
             if ($evento->estado === 'publicado' && $evento->terminado()) {
                 $evento->update(['estado' => 'finalizado']);
