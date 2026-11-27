@@ -179,6 +179,9 @@ class EventoController extends Controller
             'evento' => $evento,
             'puedeGestionar' => $puedeGestionar,
             'puedeEditarContenido' => $puedeEditarContenido,
+            'materiales' => $evento->puedeVerMateriales($usuario)
+                ? $evento->materiales()->with('autor:id,name')->latest()->get(['id', 'nombre', 'subido_por', 'created_at'])
+                : null,
             'inscriptos' => $inscriptos,
             'pendientes' => $puedeGestionar ? $evento->inscripciones()->where('estado', 'pendiente')->count() : 0,
             'mensajes' => $puedeEditarContenido
@@ -337,6 +340,7 @@ class EventoController extends Controller
 
         $evento->borrarImagen();
         $evento->borrarResolucion();
+        $evento->materiales->each->borrarArchivo();
         $evento->delete();
 
         return redirect()

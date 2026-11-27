@@ -1,5 +1,6 @@
 import { Head, Link, setLayoutProps, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Ban, CircleCheck, ClipboardCheck, ClipboardList, Copy, FileDown, FileText, Pencil, Trash2, Users } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { ArrowLeft, Ban, CircleCheck, ClipboardCheck, ClipboardList, Copy, Download, FileDown, FileText, Pencil, Trash2, Upload, Users } from 'lucide-react';
 import ArchivoInput from '@/components/archivo-input';
 import CancelarEventoDialog from '@/components/cancelar-evento-dialog';
 import CategoriaReglas from '@/components/categoria-reglas';
@@ -11,6 +12,7 @@ import EmptyState from '@/components/empty-state';
 import EstadoBadge, { type EstadoEvento } from '@/components/estado-badge';
 import EstadoInscripcionBadge, { type EstadoInscripcion } from '@/components/estado-inscripcion-badge';
 import EventoDato from '@/components/evento-dato';
+import FormField from '@/components/form-field';
 import FechaBloque from '@/components/fecha-bloque';
 import InputError from '@/components/input-error';
 import InscriptoNombre, { emailInscripto } from '@/components/inscripto-nombre';
@@ -19,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { capitalizar, formatearFecha, formatearFechaLarga, horario, formatearDia } from '@/lib/fechas';
 import type { BreadcrumbItem } from '@/types';
@@ -72,6 +75,7 @@ interface Props {
     evento: Evento;
     puedeGestionar: boolean;
     puedeEditarContenido: boolean;
+    materiales: { id: number; nombre: string; created_at: string; autor: { id: number; name: string } | null }[] | null;
     inscriptos: Inscripto[];
     pendientes: number;
     mensajes: {
@@ -112,6 +116,7 @@ export default function Show({
     evento,
     puedeGestionar,
     puedeEditarContenido,
+    materiales,
     inscriptos,
     pendientes,
     mensajes,
@@ -161,6 +166,23 @@ export default function Show({
             preserveScroll: true,
             forceFormData: requiereDocumentacion,
             onSuccess: () => inscripcion.reset(),
+        });
+    };
+
+    const material = useForm<{ nombre: string; archivo: File | null }>({ nombre: '', archivo: null });
+    const [materialKey, setMaterialKey] = useState(0);
+    const puedeSubirMateriales =
+        puedeEditarContenido && (permisos.includes('editar eventos') || permisos.includes('editar contenido evento'));
+
+    const subirMaterial = (e: FormEvent) => {
+        e.preventDefault();
+        material.post(`/eventos/${evento.id}/materiales`, {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => {
+                material.reset();
+                setMaterialKey((k) => k + 1);
+            },
         });
     };
 
@@ -492,6 +514,74 @@ export default function Show({
                         )}
                     </section>
                 </div>
+
+                {materiales && (
+                    <section className="flex flex-col gap-4 border-t pt-6">
+                        <h2 className="text-lg font-semibold">Materiales</h2>
+                        {materiales.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">Todavía no se subieron materiales.</p>
+                        ) : (
+                            <ul className="flex flex-col divide-y rounded-lg border">
+                                {materiales.map((m) => (
+                                    <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                                        <div className="flex min-w-0 flex-col">
+                                            <span className="truncate font-medium">{m.nombre}</span>
+                                            <span className="text-sm text-muted-foreground">
+                                                {formatearFecha(m.created_at)}
+                                                {m.autor && ` · ${m.autor.name}`}
+                                            </span>
+                                        </div>
+                                        <div className="flex gap-1">
+                                            <Button variant="outline" size="sm" asChild>
+                                                <a href={`/materiales/${m.id}`}>
+                                                    <Download />
+                                                    Descargar
+                                                </a>
+                                            </Button>
+                                            {puedeSubirMateriales && (
+                                                <ConfirmDelete url={`/materiales/${m.id}`} titulo="¿Eliminar el material?">
+                                                    <Button variant="ghost" size="sm" className="text-destructive">
+                                                        <Trash2 />
+                                                        <span className="hidden sm:inline">Eliminar</span>
+                                                    </Button>
+                                                </ConfirmDelete>
+                                            )}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        {puedeSubirMateriales && (
+                            <form onSubmit={subirMaterial} className="grid items-start gap-4 rounded-lg border p-4 sm:grid-cols-2">
+                                <FormField label="Nombre (opcional)" htmlFor="material_nombre" error={material.errors.nombre}>
+                                    <Input
+                                        id="material_nombre"
+                                        placeholder="Ej: Diapositivas de la charla"
+                                        value={material.data.nombre}
+                                        onChange={(e) => material.setData('nombre', e.target.value)}
+                                    />
+                                </FormField>
+                                <FormField label="Archivo" htmlFor="material_archivo" error={material.errors.archivo} ayuda="PDF, PPTX o ZIP de hasta 20 MB.">
+                                    <ArchivoInput
+                                        key={materialKey}
+                                        id="material_archivo"
+                                        accept=".pdf,.pptx,.zip"
+                                        onChange={(archivo) => material.setData('archivo', archivo)}
+                                        invalido={!!material.errors.archivo}
+                                        maxMb={20}
+                                    />
+                                </FormField>
+                                <div className="sm:col-span-2">
+                                    <Button type="submit" size="sm" disabled={material.processing || !material.data.archivo}>
+                                        <Upload />
+                                        {material.processing ? 'Subiendo...' : 'Subir material'}
+                                    </Button>
+                                </div>
+                            </form>
+                        )}
+                    </section>
+                )}
 
                 {puedeEditarContenido && (
                     <Card className="gap-0 pb-0">

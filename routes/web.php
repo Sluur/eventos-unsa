@@ -14,6 +14,7 @@ use App\Http\Controllers\EventoContenidoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\InscripcionController;
 use App\Http\Controllers\LugarController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MensajeEventoController;
 use App\Http\Controllers\MisEventosController;
 use App\Http\Controllers\MisInscripcionesController;
@@ -46,6 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('eventos/{evento}/cancelar', [EventoController::class, 'cancelar'])->name('eventos.cancelar');
     Route::post('eventos/{evento}/inscripcion', [InscripcionController::class, 'store'])->name('eventos.inscripcion.store');
     Route::delete('eventos/{evento}/inscripcion', [InscripcionController::class, 'destroy'])->name('eventos.inscripcion.destroy');
+    Route::post('eventos/{evento}/materiales', [MaterialController::class, 'store'])->name('eventos.materiales.store');
+    Route::get('materiales/{material}', [MaterialController::class, 'show'])->name('materiales.show');
+    Route::delete('materiales/{material}', [MaterialController::class, 'destroy'])->name('materiales.destroy');
     Route::post('eventos/{evento}/mensajes', [MensajeEventoController::class, 'store'])->name('eventos.mensajes.store');
     Route::get('eventos/{evento}/inscripciones', [RevisionInscripcionController::class, 'index'])->name('eventos.inscripciones');
     Route::get('eventos/{evento}/inscriptos/pdf', [ReporteInscriptosController::class, 'pdf'])->name('eventos.inscriptos.pdf');

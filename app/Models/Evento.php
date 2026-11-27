@@ -110,6 +110,11 @@ class Evento extends Model
         return $this->hasMany(MensajeEvento::class);
     }
 
+    public function materiales()
+    {
+        return $this->hasMany(Material::class);
+    }
+
     public function inscripciones()
     {
         return $this->hasMany(Inscripcion::class);
@@ -287,6 +292,12 @@ class Evento extends Model
     public function puedeEditarContenido(User $usuario): bool
     {
         return $this->puedeGestionar($usuario) || $this->esDisertante($usuario);
+    }
+
+    public function puedeVerMateriales(User $usuario): bool
+    {
+        return $this->puedeEditarContenido($usuario)
+            || $this->inscripciones()->where('user_id', $usuario->id)->where('estado', 'confirmada')->exists();
     }
 
     public function scopeACargoDe(Builder $query, User $usuario): void

@@ -248,6 +248,13 @@ class DemoCharlaSeeder extends Seeder
             Storage::disk('public')->put($archivo, $this->pdfDeEjemplo('Resolucion '.str_replace('°', '', $numero)));
             $evento->update(['resolucion_numero' => $numero, 'resolucion_archivo' => $archivo]);
         }
+
+        $diego = User::where('email', 'diego@eventos.test')->value('id');
+        foreach (['Diapositivas de la charla', 'Guia de comandos de Git'] as $i => $nombre) {
+            $archivo = "materiales/evento-{$git->id}/material-{$i}.pdf";
+            Storage::disk('local')->put($archivo, $this->pdfDeEjemplo($nombre));
+            $git->materiales()->create(['nombre' => $nombre, 'archivo' => $archivo, 'subido_por' => $diego]);
+        }
     }
 
     private function imagen(string $nombre): string
