@@ -1,10 +1,13 @@
 import { Head, Link, setLayoutProps, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import FormField from '@/components/form-field';
+import InputError from '@/components/input-error';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { BreadcrumbItem } from '@/types';
 
@@ -19,6 +22,7 @@ export default function Create() {
         apellido: '',
         email: '',
         biografia: '',
+        acceso: false,
     });
 
     const submit = (e: FormEvent) => {
@@ -77,6 +81,22 @@ export default function Create() {
                                     aria-invalid={!!errors.biografia}
                                 />
                             </FormField>
+
+                            <div className="flex items-start gap-3">
+                                <Checkbox
+                                    id="acceso"
+                                    checked={data.acceso}
+                                    onCheckedChange={(v) => setData('acceso', v === true)}
+                                />
+                                <div className="grid gap-1">
+                                    <Label htmlFor="acceso">Darle acceso al sistema</Label>
+                                    <p className="text-xs text-muted-foreground">
+                                        Le llega un mail para crear su contraseña. Puede editar la descripción de sus eventos, subir materiales y
+                                        tomar asistencia.
+                                    </p>
+                                    <InputError message={errors.acceso} />
+                                </div>
+                            </div>
 
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Disertante;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DisertanteSeeder extends Seeder
@@ -14,6 +15,7 @@ class DisertanteSeeder extends Seeder
                 'nombre' => 'Diego',
                 'apellido' => 'Rodríguez',
                 'email' => 'diego@eventos.test',
+                'user_id' => User::where('email', 'diego@eventos.test')->value('id'),
                 'biografia' => 'Profesor de Programación en la carrera de Informática.',
             ],
             [

@@ -22,6 +22,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'listar eventos',
             'crear eventos',
             'editar eventos',
+            'editar contenido evento',
             'eliminar eventos',
             'inscribirse eventos',
             'tomar asistencia',
@@ -38,6 +39,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin = Role::create(['name' => 'admin']);
         $organizador = Role::create(['name' => 'organizador']);
         $alumno = Role::create(['name' => 'alumno']);
+        $disertante = Role::create(['name' => 'disertante']);
 
         $admin->givePermissionTo(Permission::all());
 
@@ -53,6 +55,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver reportes',
         ]);
 
+        $disertante->givePermissionTo([
+            'listar eventos',
+            'editar contenido evento',
+            'tomar asistencia',
+            'ver reportes',
+        ]);
+
         $alumno->givePermissionTo([
             'listar eventos',
             'inscribirse eventos',
@@ -65,6 +74,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'Oriana Figueroa', 'email' => 'oriana@eventos.test', 'rol' => 'alumno'],
             ['name' => 'Alejandro Haro', 'email' => 'alejandro@eventos.test', 'rol' => 'alumno'],
             ['name' => 'Franco Castilla', 'email' => 'franco@eventos.test', 'rol' => 'alumno'],
+            ['name' => 'Diego Rodríguez', 'email' => 'diego@eventos.test', 'rol' => 'disertante'],
         ];
 
         foreach ($usuarios as $datos) {

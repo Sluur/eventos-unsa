@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreDisertanteRequest extends FormRequest
 {
@@ -18,6 +20,25 @@ class StoreDisertanteRequest extends FormRequest
             'apellido' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:disertantes,email'],
             'biografia' => ['nullable', 'string', 'max:500'],
+            'acceso' => ['boolean'],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if (!$this->boolean('acceso') || $validator->errors()->has('email')) {
+                    return;
+                }
+
+                $usuario = User::where('email', $this->input('email'))->first();
+                $otro = $usuario?->disertante;
+
+                if ($otro && $otro->id !== $this->route('disertante')?->id) {
+                    $validator->errors()->add('acceso', "Ese email ya es la cuenta de {$otro->nombre} {$otro->apellido}.");
+                }
+            },
         ];
     }
 
@@ -28,6 +49,7 @@ class StoreDisertanteRequest extends FormRequest
             'apellido' => 'apellido',
             'email' => 'email',
             'biografia' => 'biografía',
+            'acceso' => 'acceso al sistema',
         ];
     }
 

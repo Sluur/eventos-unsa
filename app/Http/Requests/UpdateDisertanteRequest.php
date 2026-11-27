@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateDisertanteRequest extends FormRequest
 {
@@ -26,6 +28,25 @@ class UpdateDisertanteRequest extends FormRequest
                 Rule::unique('disertantes', 'email')->ignore($disertanteId),
             ],
             'biografia' => ['nullable', 'string', 'max:500'],
+            'acceso' => ['boolean'],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if (!$this->boolean('acceso') || $validator->errors()->has('email')) {
+                    return;
+                }
+
+                $usuario = User::where('email', $this->input('email'))->first();
+                $otro = $usuario?->disertante;
+
+                if ($otro && $otro->id !== $this->route('disertante')?->id) {
+                    $validator->errors()->add('acceso', "Ese email ya es la cuenta de {$otro->nombre} {$otro->apellido}.");
+                }
+            },
         ];
     }
 
@@ -36,6 +57,7 @@ class UpdateDisertanteRequest extends FormRequest
             'apellido' => 'apellido',
             'email' => 'email',
             'biografia' => 'biografía',
+            'acceso' => 'acceso al sistema',
         ];
     }
 

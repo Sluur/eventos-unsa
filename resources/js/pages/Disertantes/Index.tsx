@@ -1,5 +1,5 @@
 import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { Eye, EyeOff, Mic, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Mail, Mic, Pencil, Plus, Trash2 } from 'lucide-react';
 import ConfirmDelete from '@/components/confirm-delete';
 import EmptyState from '@/components/empty-state';
 import PageHeader from '@/components/page-header';
@@ -19,6 +19,7 @@ interface Disertante {
     eventos_count: number;
     seguidores_count: number;
     activo: boolean;
+    user_id: number | null;
 }
 
 interface Props {
@@ -90,6 +91,7 @@ export default function Index({ disertantes, estado }: Props) {
                                                     {disertante.apellido}, {disertante.nombre}
                                                 </span>
                                                 {!disertante.activo && <Badge variant="outline">Inactivo</Badge>}
+                                                {disertante.user_id && <Badge variant="secondary">Con acceso</Badge>}
                                             </div>
                                         </TableCell>
                                         <TableCell className="hidden text-muted-foreground md:table-cell">
@@ -103,6 +105,18 @@ export default function Index({ disertantes, estado }: Props) {
                                         <TableCell className="hidden tabular-nums sm:table-cell">{disertante.seguidores_count}</TableCell>
                                         <TableCell className="pr-6">
                                             <div className="flex justify-end gap-1">
+                                                {disertante.user_id && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            router.post(`/disertantes/${disertante.id}/invitacion`, {}, { preserveScroll: true })
+                                                        }
+                                                    >
+                                                        <Mail />
+                                                        <span className="hidden sm:inline">Reenviar invitación</span>
+                                                    </Button>
+                                                )}
                                                 <Button variant="ghost" size="sm" asChild>
                                                     <Link href={`/disertantes/${disertante.id}/edit`}>
                                                         <Pencil />

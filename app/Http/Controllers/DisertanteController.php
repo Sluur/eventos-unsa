@@ -42,11 +42,17 @@ class DisertanteController extends Controller
     #[Middleware('permission:gestionar disertantes')]
     public function store(StoreDisertanteRequest $request)
     {
-        Disertante::create($request->validated());
+        $datos = $request->validated();
+        $disertante = Disertante::create(collect($datos)->except('acceso')->all());
+
+        $mensaje = 'Disertante creado correctamente.';
+        if ($datos['acceso'] ?? false) {
+            $mensaje .= $this->avisoAcceso($disertante->darAcceso(), $disertante);
+        }
 
         return redirect()
             ->route('disertantes.index')
-            ->with('success', 'Disertante creado correctamente.');
+            ->with('success', $mensaje);
     }
 
     #[Middleware('permission:gestionar disertantes')]
@@ -60,11 +66,29 @@ class DisertanteController extends Controller
     #[Middleware('permission:gestionar disertantes')]
     public function update(UpdateDisertanteRequest $request, Disertante $disertante)
     {
-        $disertante->update($request->validated());
+        $datos = $request->validated();
+        $disertante->update(collect($datos)->except('acceso')->all());
+
+        $mensaje = 'Disertante actualizado correctamente.';
+        if (($datos['acceso'] ?? false) && !$disertante->user_id) {
+            $mensaje .= $this->avisoAcceso($disertante->darAcceso(), $disertante);
+        }
 
         return redirect()
             ->route('disertantes.index')
-            ->with('success', 'Disertante actualizado correctamente.');
+            ->with('success', $mensaje);
+    }
+
+    #[Middleware('permission:gestionar disertantes')]
+    public function reenviarInvitacion(Disertante $disertante)
+    {
+        if (!$disertante->user_id) {
+            return back()->with('error', 'Este disertante no tiene acceso al sistema.');
+        }
+
+        $disertante->mandarInvitacion();
+
+        return back()->with('success', "Le reenviamos la invitación a {$disertante->email}.");
     }
 
     #[Middleware('permission:gestionar disertantes')]
@@ -77,6 +101,13 @@ class DisertanteController extends Controller
             : "{$disertante->nombre} {$disertante->apellido} quedó inactivo. Sigue figurando en los eventos donde ya estaba.";
 
         return back()->with('success', $mensaje);
+    }
+
+    private function avisoAcceso(bool $cuentaNueva, Disertante $disertante): string
+    {
+        return $cuentaNueva
+            ? " Le mandamos un mail a {$disertante->email} para que cree su contraseña."
+            : ' Ya tenía cuenta, así que puede entrar con su contraseña de siempre.';
     }
 
     #[Middleware('permission:gestionar disertantes')]
