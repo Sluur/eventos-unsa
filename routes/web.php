@@ -23,6 +23,7 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ReporteInscriptosController;
 use App\Http\Controllers\RevisionInscripcionController;
 use App\Http\Controllers\SeguirController;
+use App\Http\Controllers\VerificacionCertificadoController;
 
 Route::get('/', [CarteleraController::class, 'index'])->name('home');
 Route::get('cartelera/{evento}', [CarteleraController::class, 'show'])->name('cartelera.show');
@@ -32,6 +33,8 @@ Route::get('cartelera/{evento}/registrarse', [CarteleraController::class, 'regis
 
 Route::get('inscripciones/{inscripcion}/encuesta', [EncuestaController::class, 'create'])->name('encuestas.create');
 Route::post('inscripciones/{inscripcion}/encuesta', [EncuestaController::class, 'store'])->middleware('throttle:10,1')->name('encuestas.store');
+Route::get('certificados/verificar', [VerificacionCertificadoController::class, 'index'])->name('certificados.verificar.index');
+Route::get('certificados/verificar/{codigo}', [VerificacionCertificadoController::class, 'show'])->middleware('throttle:30,1')->name('certificados.verificar');
 Route::get('inscripciones/{inscripcion}/certificado', [CertificadoController::class, 'show'])->name('inscripciones.certificado');
 
 Route::middleware(['auth', 'verified'])->group(function () {

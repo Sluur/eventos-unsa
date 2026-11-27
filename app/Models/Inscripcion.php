@@ -64,6 +64,11 @@ class Inscripcion extends Model
         return $this->user?->email ?? $this->email_invitado;
     }
 
+    public function dniTitular(): ?string
+    {
+        return $this->user ? $this->user->dni : $this->dni_invitado;
+    }
+
     public function nombreDestino(): string
     {
         return $this->user?->name ?? trim("{$this->nombre_invitado} {$this->apellido_invitado}");

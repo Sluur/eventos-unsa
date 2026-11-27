@@ -157,6 +157,13 @@ class Evento extends Model
         return url(URL::temporarySignedRoute('asistencia.qr', now()->addSeconds(90), ['evento' => $this->id], absolute: false));
     }
 
+    public function cargaHoraria(): string
+    {
+        $horas = $this->duracion_minutos / 60;
+
+        return str_replace('.', ',', (string) round($horas, 1)).($horas == 1 ? ' hora reloj' : ' horas reloj');
+    }
+
     public function horario(): string
     {
         return $this->fecha_inicio->format('H:i').' a '.$this->fecha_fin->format('H:i');

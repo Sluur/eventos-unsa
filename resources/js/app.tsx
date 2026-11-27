@@ -14,6 +14,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name.startsWith('Cartelera/'):
+            case name.startsWith('Certificados/'):
                 return PublicLayout;
             case name.startsWith('Qr/'):
                 return null;
