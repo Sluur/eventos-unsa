@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 class Inscripcion extends Model
 {
@@ -29,6 +30,8 @@ class Inscripcion extends Model
         'asistio',
         'asistencia_marcada_at',
         'asistencia_via',
+        'certificado_numero',
+        'certificado_codigo',
         'archivo',
         'motivo_rechazo',
         'revisado_por',
@@ -84,6 +87,28 @@ class Inscripcion extends Model
     public function urlCertificado(bool $firmada = false): string
     {
         return $firmada ? URL::signedRoute('inscripciones.certificado', $this) : route('inscripciones.certificado', $this);
+    }
+
+    // se generan la primera vez que se baja el certificado y despues no cambian
+    public function emitirCertificado(): void
+    {
+        if ($this->certificado_numero) {
+            return;
+        }
+
+        $this->update([
+            'certificado_numero' => sprintf('EXA-%d-%06d', $this->evento->fecha_inicio->year, $this->id),
+            'certificado_codigo' => self::codigoCertificadoNuevo(),
+        ]);
+    }
+
+    public static function codigoCertificadoNuevo(): string
+    {
+        do {
+            $codigo = Str::upper(Str::random(12));
+        } while (self::where('certificado_codigo', $codigo)->exists());
+
+        return $codigo;
     }
 
     public function puedeResponderEncuesta(): bool

@@ -156,6 +156,22 @@ class CertificadoTest extends TestCase
         $this->assertFalse($inscripcion->encuesta()->exists());
     }
 
+    public function test_el_numero_y_el_codigo_se_generan_una_sola_vez()
+    {
+        $alejandro = $this->usuario('alejandro@eventos.test');
+        $inscripcion = $this->inscripcion('Taller de Linux desde cero', 'alejandro@eventos.test');
+        $this->assertNull($inscripcion->certificado_numero);
+
+        $this->actingAs($alejandro)->get("/inscripciones/{$inscripcion->id}/certificado")->assertOk();
+        $primera = $inscripcion->fresh()->only(['certificado_numero', 'certificado_codigo']);
+
+        $this->assertMatchesRegularExpression('/^EXA-\d{4}-\d{6}$/', $primera['certificado_numero']);
+        $this->assertMatchesRegularExpression('/^[A-Z0-9]{12}$/', $primera['certificado_codigo']);
+
+        $this->actingAs($alejandro)->get("/inscripciones/{$inscripcion->id}/certificado")->assertOk();
+        $this->assertSame($primera, $inscripcion->fresh()->only(['certificado_numero', 'certificado_codigo']));
+    }
+
     public function test_sin_dni_pide_completarlo_antes_del_certificado()
     {
         $alejandro = $this->usuario('alejandro@eventos.test');

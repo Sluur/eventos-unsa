@@ -31,6 +31,8 @@ class CertificadoController extends Controller
                 ->with('error', 'Para descargar el certificado, primero completá tu DNI.');
         }
 
+        $inscripcion->emitirCertificado();
+
         $evento = $inscripcion->evento->load(['categoria', 'lugar', 'disertantes', 'organizador']);
 
         $pdf = Pdf::loadView('pdf.certificado', [
