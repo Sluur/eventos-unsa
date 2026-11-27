@@ -40,6 +40,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('mis-inscripciones', [MisInscripcionesController::class, 'index'])->name('mis-inscripciones');
+    Route::get('eventos/{evento}/qr', [AsistenciaQrController::class, 'proyectar'])->name('eventos.qr');
     Route::get('asistencia/qr/{evento}', [AsistenciaQrController::class, 'marcar'])->middleware('throttle:10,1')->name('asistencia.qr');
     Route::get('mis-eventos', [MisEventosController::class, 'index'])->name('mis-eventos');
     Route::get('eventos/exportar', [EventoController::class, 'exportar'])->name('eventos.exportar');

@@ -199,6 +199,21 @@ class DemoCharlaSeeder extends Seeder
         $docker->disertantes()->attach(Disertante::where('email', 'cristian@eventos.test')->pluck('id'));
         $this->inscribir($docker, ['oriana@eventos.test', 'alejandro@eventos.test']);
 
+        // esta en curso al sembrar, para poder mostrar la asistencia con qr
+        $terminal = Evento::create([
+            'titulo' => 'Taller de comandos de la terminal',
+            'descripcion' => 'Práctica guiada con los comandos más usados de la terminal de Linux.',
+            'fecha_inicio' => now()->subMinutes(30)->startOfMinute(),
+            'duracion_minutos' => 480,
+            'cupo' => 25,
+            'estado' => 'publicado',
+            'categoria_id' => $taller,
+            'lugar_id' => Lugar::where('nombre', 'Laboratorio de Informática 1')->value('id'),
+            'organizador_id' => $organizador->id,
+        ]);
+        $terminal->disertantes()->attach(Disertante::where('email', 'diego@eventos.test')->pluck('id'));
+        $this->inscribir($terminal, ['oriana@eventos.test', 'alejandro@eventos.test', 'franco@eventos.test']);
+
         $inicio = now()->addDays(21)->setTime(17, 0);
 
         $python = Evento::create([

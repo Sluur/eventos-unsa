@@ -149,6 +149,37 @@ class AsistenciaQrTest extends TestCase
         $this->resultado($this->get($url), true, 'Asistencia registrada.');
     }
 
+    public function test_el_disertante_ve_la_pantalla_del_qr_y_otro_organizador_no()
+    {
+        $terminal = Evento::where('titulo', 'Taller de comandos de la terminal')->firstOrFail();
+
+        $this->actingAs($this->usuario('diego@eventos.test'))
+            ->get("/eventos/{$terminal->id}/qr")
+            ->assertInertia(fn ($page) => $page
+                ->component('Qr/Proyectar')
+                ->where('abierta', true)
+                ->where('qr', fn ($svg) => str_starts_with($svg, '<svg'))
+                ->where('presentes.total', 3));
+
+        $otro = User::create(['name' => 'Otra Organizadora', 'email' => 'otra@eventos.test', 'password' => 'password']);
+        $otro->assignRole('organizador');
+
+        $this->actingAs($otro)->get("/eventos/{$terminal->id}/qr")->assertForbidden();
+        $this->actingAs($this->usuario('franco@eventos.test'))->get("/eventos/{$terminal->id}/qr")->assertForbidden();
+    }
+
+    public function test_fuera_del_horario_la_pantalla_no_muestra_el_qr()
+    {
+        $git = Evento::where('titulo', 'Git y GitHub para trabajos en grupo')->firstOrFail();
+
+        $this->actingAs($this->usuario('organizador@eventos.test'))
+            ->get("/eventos/{$git->id}/qr")
+            ->assertInertia(fn ($page) => $page
+                ->where('abierta', false)
+                ->where('qr', null)
+                ->where('terminado', false));
+    }
+
     public function test_la_toma_manual_guarda_el_medio_y_conserva_el_qr()
     {
         $evento = $this->eventoQueEmpieza(now()->subMinutes(10));

@@ -1,6 +1,6 @@
 import { Head, Link, setLayoutProps, useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Ban, CircleCheck, ClipboardCheck, ClipboardList, Copy, Download, FileDown, FileText, Pencil, Trash2, Upload, Users } from 'lucide-react';
+import { ArrowLeft, Ban, CircleCheck, ClipboardCheck, ClipboardList, Copy, Download, FileDown, FileText, Pencil, QrCode, Trash2, Upload, Users } from 'lucide-react';
 import ArchivoInput from '@/components/archivo-input';
 import CancelarEventoDialog from '@/components/cancelar-evento-dialog';
 import CategoriaReglas from '@/components/categoria-reglas';
@@ -236,6 +236,14 @@ export default function Show({
                                         <ClipboardList />
                                         Revisar inscripciones
                                         {pendientes > 0 && ` (${pendientes} pendiente${pendientes === 1 ? '' : 's'})`}
+                                    </Link>
+                                </Button>
+                            )}
+                            {puedeTomarAsistencia && evento.estado === 'publicado' && (
+                                <Button size="sm" variant="outline" asChild>
+                                    <Link href={`/eventos/${evento.id}/qr`}>
+                                        <QrCode />
+                                        Mostrar QR
                                     </Link>
                                 </Button>
                             )}

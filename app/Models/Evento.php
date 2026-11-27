@@ -151,10 +151,10 @@ class Evento extends Model
         return $this->estado !== 'cancelado' && now()->between($this->inicioAsistenciaQr(), $this->fecha_fin);
     }
 
-    // vence rapido para que una foto del qr no sirva despues
+    // vence rapido para que una foto no sirva, y la firma es relativa para que ande con la ip de la red
     public function urlAsistenciaQr(): string
     {
-        return URL::temporarySignedRoute('asistencia.qr', now()->addSeconds(90), ['evento' => $this->id]);
+        return url(URL::temporarySignedRoute('asistencia.qr', now()->addSeconds(90), ['evento' => $this->id], absolute: false));
     }
 
     public function horario(): string

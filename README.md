@@ -129,6 +129,7 @@ Los datos de demo (todos organizados por Neo) incluyen:
 | Git y GitHub para trabajos en grupo | Abierto al público, con un solo lugar libre (cupo lleno) |
 | Primeros pasos con Docker | Empieza en menos de 24 horas (recordatorio) |
 | Cómo funciona Internet | Inscripción ya cerrada |
+| Taller de comandos de la terminal | En curso al sembrar (asistencia con QR, la da Diego) |
 | Documentar proyectos con Markdown | Se superpone con Git y GitHub (Franco no se puede anotar a los dos) |
 | Curso de Python inicial | Documentación y aprobación: una pendiente, una aceptada y una rechazada |
 | Introducción a las APIs REST | Borrador, con un disertante que sigue Alejandro |
