@@ -59,6 +59,22 @@ class Disertante extends Model
         Mail::to($this->user)->queue(new InvitacionDisertante($this, Password::createToken($this->user)));
     }
 
+    public function certificadoEn(Evento $evento): DisertanteEvento
+    {
+        $registro = DisertanteEvento::where('disertante_id', $this->id)
+            ->where('evento_id', $evento->id)
+            ->firstOrFail();
+
+        if (!$registro->certificado_numero) {
+            $registro->update([
+                'certificado_numero' => sprintf('EXA-D-%d-%06d', $evento->fecha_inicio->year, $registro->id),
+                'certificado_codigo' => Inscripcion::codigoCertificadoNuevo(),
+            ]);
+        }
+
+        return $registro;
+    }
+
     public function eventos()
     {
         return $this->belongsToMany(Evento::class, 'disertante_evento')

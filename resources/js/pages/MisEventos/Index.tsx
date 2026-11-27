@@ -1,19 +1,21 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
-import { Presentation } from 'lucide-react';
+import { FileDown, Presentation } from 'lucide-react';
 import EmptyState from '@/components/empty-state';
 import EventoTarjeta, { type EventoTarjetaData } from '@/components/evento-tarjeta';
 import PageHeader from '@/components/page-header';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { BreadcrumbItem } from '@/types';
 
 interface Props {
     proximos: EventoTarjetaData[];
     pasados: EventoTarjetaData[];
+    disertanteId: number;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Mis eventos', href: '/mis-eventos' }];
 
-export default function Index({ proximos, pasados }: Props) {
+export default function Index({ proximos, pasados, disertanteId }: Props) {
     setLayoutProps({ breadcrumbs });
 
     return (
@@ -43,7 +45,17 @@ export default function Index({ proximos, pasados }: Props) {
                         <h2 className="text-lg font-semibold">Pasados</h2>
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {pasados.map((evento) => (
-                                <EventoTarjeta key={evento.id} evento={evento} href={`/eventos/${evento.id}`} atenuado />
+                                <div key={evento.id} className="flex flex-col gap-2">
+                                    <EventoTarjeta evento={evento} href={`/eventos/${evento.id}`} atenuado />
+                                    {evento.estado !== 'cancelado' && (
+                                        <Button variant="outline" size="sm" asChild>
+                                            <a href={`/eventos/${evento.id}/disertantes/${disertanteId}/certificado`}>
+                                                <FileDown />
+                                                Certificado de disertante
+                                            </a>
+                                        </Button>
+                                    )}
+                                </div>
                             ))}
                         </div>
                     </section>

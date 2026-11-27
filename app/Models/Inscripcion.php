@@ -111,7 +111,10 @@ class Inscripcion extends Model
     {
         do {
             $codigo = Str::upper(Str::random(12));
-        } while (self::where('certificado_codigo', $codigo)->exists());
+        } while (
+            self::where('certificado_codigo', $codigo)->exists()
+            || DisertanteEvento::where('certificado_codigo', $codigo)->exists()
+        );
 
         return $codigo;
     }

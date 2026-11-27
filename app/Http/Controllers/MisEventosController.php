@@ -25,6 +25,7 @@ class MisEventosController extends Controller
         return Inertia::render('MisEventos/Index', [
             'proximos' => $proximos->values(),
             'pasados' => $pasados->sortByDesc('fecha_inicio')->values(),
+            'disertanteId' => $disertante->id,
         ]);
     }
 }

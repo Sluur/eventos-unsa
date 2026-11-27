@@ -514,10 +514,21 @@ export default function Show({
                                             </div>
                                             {d.biografia && <div className="text-muted-foreground">{d.biografia}</div>}
                                         </div>
-                                        <SeguirBoton
-                                            url={`/disertantes/${d.id}/seguir`}
-                                            siguiendo={disertantesSeguidos.includes(d.id)}
-                                        />
+                                        <div className="flex shrink-0 flex-col items-end gap-1">
+                                            <SeguirBoton
+                                                url={`/disertantes/${d.id}/seguir`}
+                                                siguiendo={disertantesSeguidos.includes(d.id)}
+                                            />
+                                            {puedeGestionar && terminado && evento.estado !== 'cancelado' && (
+                                                <a
+                                                    href={`/eventos/${evento.id}/disertantes/${d.id}/certificado`}
+                                                    className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                                                >
+                                                    <FileDown className="size-4" />
+                                                    Certificado
+                                                </a>
+                                            )}
+                                        </div>
                                     </li>
                                 ))}
                             </ul>
