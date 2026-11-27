@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { capitalizar, formatearFecha, formatearFechaLarga } from '@/lib/fechas';
+import { capitalizar, formatearFecha, formatearFechaLarga, horario, formatearDia } from '@/lib/fechas';
 import type { BreadcrumbItem } from '@/types';
 
 interface Disertante {
@@ -35,6 +35,7 @@ interface Evento {
     titulo: string;
     descripcion: string;
     fecha_inicio: string;
+    fecha_fin: string;
     inscripcion_hasta: string | null;
     cupo: number;
     solo_registrados: boolean;
@@ -91,6 +92,7 @@ interface Props {
     } | null;
     motivoSinInscripcion: string | null;
     yaPaso: boolean;
+    terminado: boolean;
     inscripcionCerrada: boolean;
     asistencia: { confirmados: number; asistentes: number; no_show: number; porcentaje: number | null } | null;
     encuesta: {
@@ -114,6 +116,7 @@ export default function Show({
     miInscripcion,
     motivoSinInscripcion,
     yaPaso,
+    terminado,
     inscripcionCerrada,
     asistencia,
     encuesta,
@@ -333,11 +336,11 @@ export default function Show({
                                         ) : (
                                             <span className="flex items-center gap-1.5 text-sm font-medium text-primary">
                                                 <CircleCheck className="size-4" />
-                                                {yaPaso && miInscripcion?.asistio ? 'Asististe a este evento' : 'Estás inscripto'}
+                                                {terminado && miInscripcion?.asistio ? 'Asististe a este evento' : 'Estás inscripto'}
                                             </span>
                                         )}
                                         <div className="flex flex-wrap gap-2">
-                                            {yaPaso && miInscripcion?.asistio && (
+                                            {terminado && miInscripcion?.asistio && (
                                                 <Button size="sm" asChild>
                                                     <a href={`/inscripciones/${miInscripcion.id}/certificado`}>Descargar certificado</a>
                                                 </Button>
@@ -419,7 +422,8 @@ export default function Show({
 
                         <div className="grid gap-4 text-sm sm:grid-cols-2">
                             <EventoDato titulo="Cuándo">
-                                <span>{capitalizar(formatearFechaLarga(evento.fecha_inicio))}</span>
+                                <span>{capitalizar(formatearDia(evento.fecha_inicio))}</span>
+                                <span className="text-muted-foreground">De {horario(evento.fecha_inicio, evento.fecha_fin)} h</span>
                             </EventoDato>
                             <EventoDato titulo="Dónde">
                                 <span>{evento.lugar.nombre}</span>
@@ -505,7 +509,7 @@ export default function Show({
                     </Card>
                 )}
 
-                {encuesta && (yaPaso || encuesta.cantidad > 0) && (
+                {encuesta && (terminado || encuesta.cantidad > 0) && (
                     <section className="flex flex-col gap-4 border-t pt-6">
                         <h2 className="text-lg font-semibold">Encuesta de satisfacción</h2>
                         {encuesta.cantidad === 0 ? (

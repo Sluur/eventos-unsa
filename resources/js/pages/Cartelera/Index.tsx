@@ -1,12 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
 import CategoriaEtiqueta from '@/components/categoria-etiqueta';
 import FechaBloque from '@/components/fecha-bloque';
-import { formatearHora } from '@/lib/fechas';
+import { horario } from '@/lib/fechas';
 
 interface EventoPortada {
     id: number;
     titulo: string;
     fecha_inicio: string;
+    fecha_fin: string;
     cupo: number;
     solo_registrados: boolean;
     inscriptos_count: number;
@@ -66,7 +67,7 @@ export default function Index({ eventos, imagen }: Props) {
                                                     {evento.titulo}
                                                 </h3>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {formatearHora(evento.fecha_inicio)} h, {evento.lugar.nombre}
+                                                    {horario(evento.fecha_inicio, evento.fecha_fin)} h, {evento.lugar.nombre}
                                                 </p>
                                                 <p className="text-sm">
                                                     {libres === 0

@@ -11,7 +11,7 @@ import SeguirBoton from '@/components/seguir-boton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatearHora } from '@/lib/fechas';
+import { horario } from '@/lib/fechas';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
@@ -25,6 +25,7 @@ interface Inscripcion {
         id: number;
         titulo: string;
         fecha_inicio: string;
+        fecha_fin: string;
         estado: EstadoEvento;
         categoria: { id: number; nombre: string; color: string | null };
         lugar: { id: number; nombre: string };
@@ -106,7 +107,7 @@ export default function Index({ inscripciones, contadores, vista, categorias, di
                                                     {evento.titulo}
                                                 </Link>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {formatearHora(evento.fecha_inicio)} h, {evento.lugar.nombre}
+                                                    {horario(evento.fecha_inicio, evento.fecha_fin)} h, {evento.lugar.nombre}
                                                 </p>
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     {evento.estado === 'cancelado' ? (

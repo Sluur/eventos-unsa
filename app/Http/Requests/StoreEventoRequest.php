@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Evento;
 use App\Models\Lugar;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,7 @@ class StoreEventoRequest extends FormRequest
             'titulo' => ['required', 'string', 'max:200'],
             'descripcion' => ['required', 'string'],
             'fecha_inicio' => ['required', 'date', 'after:now'],
+            'duracion_minutos' => ['required', 'integer', Rule::in(Evento::DURACIONES)],
             'inscripcion_hasta' => ['nullable', 'date', 'before:fecha_inicio'],
             'categoria_id' => ['required', 'integer', 'exists:categorias,id'],
             'lugar_id' => ['required', 'integer', 'exists:lugares,id'],
@@ -58,6 +60,7 @@ class StoreEventoRequest extends FormRequest
             'titulo' => 'título',
             'descripcion' => 'descripción',
             'fecha_inicio' => 'fecha de inicio',
+            'duracion_minutos' => 'duración',
             'inscripcion_hasta' => 'fecha límite de inscripción',
             'categoria_id' => 'categoría',
             'lugar_id' => 'lugar',
@@ -77,6 +80,7 @@ class StoreEventoRequest extends FormRequest
             'max' => 'El campo :attribute no puede superar :max caracteres.',
             'date' => 'El campo :attribute no es una fecha válida.',
             'fecha_inicio.after' => 'La fecha de inicio tiene que ser futura.',
+            'duracion_minutos.in' => 'Elegí una duración de la lista.',
             'inscripcion_hasta.before' => 'La fecha límite de inscripción tiene que ser anterior al inicio del evento.',
             'integer' => 'El campo :attribute tiene que ser un número entero.',
             'min' => 'El campo :attribute tiene que ser al menos :min.',

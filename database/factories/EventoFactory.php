@@ -36,6 +36,7 @@ class EventoFactory extends Factory
                 'Actividad organizada junto al Centro de Estudiantes.',
             ]),
             'fecha_inicio' => $inicio,
+            'duracion_minutos' => 120,
             'cupo' => fake()->randomElement([20, 30, 50, 80, 100]),
             'estado' => $inicio < now() ? 'finalizado' : 'publicado',
             'categoria_id' => Categoria::inRandomOrder()->value('id'),

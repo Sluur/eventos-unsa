@@ -1,6 +1,6 @@
 <x-mail::panel>
 **{{ $evento->titulo }}**<br>
-Fecha: {{ $evento->fecha_inicio->format('d/m/Y') }} a las {{ $evento->fecha_inicio->format('H:i') }} h<br>
+Fecha: {{ $evento->fecha_inicio->format('d/m/Y') }}, de {{ $evento->horario() }} h<br>
 Lugar: {{ $evento->lugar->nombre }}@if ($evento->lugar->direccion) ({{ $evento->lugar->direccion }})@endif
 </x-mail::panel>
 

@@ -22,7 +22,7 @@
         <tr>
             <td>
                 <strong>Fecha:</strong> {{ $evento->fecha_inicio->format('d/m/Y') }},
-                {{ $evento->fecha_inicio->format('H:i') }} h
+                de {{ $evento->horario() }} h
             </td>
             <td><strong>Organiza:</strong> {{ $evento->organizador->name }}</td>
         </tr>

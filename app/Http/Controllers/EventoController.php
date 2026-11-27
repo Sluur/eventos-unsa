@@ -94,6 +94,7 @@ class EventoController extends Controller
                 'descripcion' => $original->descripcion,
                 'lugar_id' => (string) $original->lugar_id,
                 'cupo' => (string) $original->cupo,
+                'duracion_minutos' => (string) $original->duracion_minutos,
                 'solo_registrados' => $original->solo_registrados,
                 'disertantes' => $original->disertantes->where('activo', true)->pluck('id')->values(),
                 'original' => $original->titulo,
@@ -110,6 +111,7 @@ class EventoController extends Controller
             'titulo' => $datos['titulo'],
             'descripcion' => $datos['descripcion'],
             'fecha_inicio' => $datos['fecha_inicio'],
+            'duracion_minutos' => $datos['duracion_minutos'],
             'inscripcion_hasta' => $datos['inscripcion_hasta'] ?? null,
             'lugar_id' => $datos['lugar_id'],
             'cupo' => $datos['cupo'],
@@ -182,6 +184,7 @@ class EventoController extends Controller
             'miInscripcion' => $miInscripcion,
             'motivoSinInscripcion' => $evento->motivoSinInscripcion($evento->inscriptos_count),
             'yaPaso' => $evento->yaPaso(),
+            'terminado' => $evento->terminado(),
             'inscripcionCerrada' => $evento->inscripcionCerrada(),
             'encuesta' => $puedeGestionar ? $this->resultadosEncuesta($evento) : null,
             'asistencia' => $puedeGestionar && $evento->estado === 'finalizado' ? $this->asistencia($evento) : null,
@@ -238,6 +241,7 @@ class EventoController extends Controller
             'titulo' => $datos['titulo'],
             'descripcion' => $datos['descripcion'],
             'fecha_inicio' => $datos['fecha_inicio'],
+            'duracion_minutos' => $datos['duracion_minutos'],
             'inscripcion_hasta' => $datos['inscripcion_hasta'] ?? null,
             'categoria_id' => $datos['categoria_id'],
             'lugar_id' => $datos['lugar_id'],
@@ -390,6 +394,7 @@ class EventoController extends Controller
     {
         return [
             'Inicio' => $evento->fecha_inicio->format('d/m/Y H:i'),
+            'Horario' => $evento->horario(),
             'Lugar' => $evento->lugar()->value('nombre'),
         ];
     }

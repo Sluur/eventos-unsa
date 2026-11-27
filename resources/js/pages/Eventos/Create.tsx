@@ -13,6 +13,7 @@ interface Copia {
     descripcion: string;
     lugar_id: string;
     cupo: string;
+    duracion_minutos: string;
     solo_registrados: boolean;
     disertantes: number[];
     original: string;
@@ -35,6 +36,7 @@ export default function Create({ categorias, lugares, disertantes, copia }: Prop
         titulo: copia?.titulo ?? '',
         descripcion: copia?.descripcion ?? '',
         fecha_inicio: '',
+        duracion_minutos: copia?.duracion_minutos ?? '120',
         inscripcion_hasta: '',
         categoria_id: copia?.categoria_id ?? '',
         lugar_id: copia?.lugar_id ?? '',

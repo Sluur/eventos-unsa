@@ -5,13 +5,14 @@ import FechaBloque from '@/components/fecha-bloque';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatearFecha, formatearHora } from '@/lib/fechas';
+import { formatearFecha, horario } from '@/lib/fechas';
 import type { BreadcrumbItem } from '@/types';
 
 interface EventoResumen {
     id: number;
     titulo: string;
     fecha_inicio: string;
+    fecha_fin: string;
     cupo: number;
     categoria: { id: number; nombre: string; color: string | null };
     lugar: { id: number; nombre: string };
@@ -71,7 +72,7 @@ function FilaEvento({ evento, children }: { evento: EventoResumen; children?: Re
                     {evento.titulo}
                 </Link>
                 <span className="text-sm text-muted-foreground">
-                    {formatearHora(evento.fecha_inicio)} h, {evento.lugar.nombre}
+                    {horario(evento.fecha_inicio, evento.fecha_fin)} h, {evento.lugar.nombre}
                 </span>
                 {children}
             </div>

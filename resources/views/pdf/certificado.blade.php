@@ -39,7 +39,7 @@
                 @if ($evento->disertantes->isNotEmpty())
                     a cargo de {{ $evento->disertantes->map(fn ($d) => "{$d->nombre} {$d->apellido}")->join(', ', ' y ') }},
                 @endif
-                que se realizó el {{ $fecha($evento->fecha_inicio) }} en {{ $evento->lugar->nombre }}.
+                que se realizó el {{ $fecha($evento->fecha_inicio) }} de {{ $evento->horario() }} en {{ $evento->lugar->nombre }}.
             </p>
 
             <table class="pie">

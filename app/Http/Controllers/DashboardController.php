@@ -81,7 +81,7 @@ class DashboardController extends Controller
             ->get();
 
         $proximas = $inscripciones
-            ->filter(fn ($i) => $i->estaActiva() && $i->evento->estado === 'publicado' && !$i->evento->yaPaso())
+            ->filter(fn ($i) => $i->estaActiva() && $i->evento->estado === 'publicado' && !$i->evento->terminado())
             ->sortBy(fn ($i) => $i->evento->fecha_inicio)
             ->values();
 

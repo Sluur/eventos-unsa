@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,13 +15,14 @@ class Evento extends Model
 {
     use HasFactory;
 
-    protected $appends = ['imagen_url'];
+    protected $appends = ['imagen_url', 'fecha_fin'];
 
     protected $fillable = [
         'imagen',
         'titulo',
         'descripcion',
         'fecha_inicio',
+        'duracion_minutos',
         'inscripcion_hasta',
         'cupo',
         'solo_registrados',
@@ -31,13 +33,29 @@ class Evento extends Model
         'organizador_id',
     ];
 
+    public const DURACIONES = [30, 60, 90, 120, 180, 240, 360, 480];
+
     protected function casts(): array
     {
         return [
             'fecha_inicio' => 'datetime',
+            'duracion_minutos' => 'integer',
             'inscripcion_hasta' => 'datetime',
             'solo_registrados' => 'boolean',
         ];
+    }
+
+    protected function fechaFin(): Attribute
+    {
+        return Attribute::get(fn () => $this->fecha_inicio?->copy()->addMinutes($this->duracion_minutos ?? 120));
+    }
+
+    // el fin no se guarda, en las consultas se calcula con la duracion
+    public static function sqlFin(): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "datetime(fecha_inicio, '+' || duracion_minutos || ' minutes')"
+            : 'date_add(fecha_inicio, interval duracion_minutos minute)';
     }
 
     protected function imagenUrl(): Attribute
@@ -98,6 +116,21 @@ class Evento extends Model
         return $this->fecha_inicio->isPast();
     }
 
+    public function terminado(): bool
+    {
+        return $this->fecha_fin->isPast();
+    }
+
+    public function horario(): string
+    {
+        return $this->fecha_inicio->format('H:i').' a '.$this->fecha_fin->format('H:i');
+    }
+
+    public function scopeTerminados(Builder $query, bool $terminados = true): void
+    {
+        $query->whereRaw(self::sqlFin().($terminados ? ' < ?' : ' >= ?'), [now()]);
+    }
+
     public function motivoSinInscripcion(int $ocupados): ?string
     {
         if ($this->estado === 'cancelado') {
@@ -141,10 +174,10 @@ class Evento extends Model
 
     public function scopeEnVista(Builder $query, string $vista, User $usuario): void
     {
-        $proximos = fn ($q) => $q->where('estado', 'publicado')->where('fecha_inicio', '>=', now());
-        // los publicados que ya empezaron cuentan como finalizados aunque el comando no haya corrido
+        $proximos = fn ($q) => $q->where('estado', 'publicado')->terminados(false);
+        // los publicados que ya terminaron cuentan como finalizados aunque el comando no haya corrido
         $finalizados = fn ($q) => $q->where('estado', 'finalizado')
-            ->orWhere(fn ($q) => $q->where('estado', 'publicado')->where('fecha_inicio', '<', now()));
+            ->orWhere(fn ($q) => $q->where('estado', 'publicado')->terminados());
 
         match ($vista) {
             'proximos' => $query->where($proximos),
@@ -158,15 +191,15 @@ class Evento extends Model
 
     public function scopeConProximo(Builder $query): void
     {
-        // proximo = publicado y todavia no empezo, sirve para separar los grupos en "todos"
+        // proximo = publicado y todavia no termino, sirve para separar los grupos en "todos"
         $query->select('eventos.*')
-            ->selectRaw("case when estado = 'publicado' and fecha_inicio >= ? then 1 else 0 end as proximo", [now()]);
+            ->selectRaw("case when estado = 'publicado' and ".self::sqlFin().' >= ? then 1 else 0 end as proximo', [now()]);
     }
 
     public function scopeOrdenListado(Builder $query, array $filtros): void
     {
         $query->when($filtros['vista'] === 'todos', function ($q) {
-            $q->orderByRaw("case when estado = 'publicado' and fecha_inicio >= ? then 1 else 0 end desc", [now()]);
+            $q->orderByRaw("case when estado = 'publicado' and ".self::sqlFin().' >= ? then 1 else 0 end desc', [now()]);
         });
 
         if ($filtros['orden'] !== '') {
@@ -178,7 +211,7 @@ class Evento extends Model
         match ($filtros['vista']) {
             'finalizados', 'cancelados' => $query->orderByDesc('fecha_inicio'),
             'todos' => $query
-                ->orderByRaw("case when estado = 'publicado' and fecha_inicio >= ? then fecha_inicio end asc", [now()])
+                ->orderByRaw("case when estado = 'publicado' and ".self::sqlFin().' >= ? then fecha_inicio end asc', [now()])
                 ->orderByDesc('fecha_inicio'),
             default => $query->orderBy('fecha_inicio'),
         };

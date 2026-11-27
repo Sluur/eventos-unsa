@@ -4,13 +4,14 @@ import CupoBar from '@/components/cupo-bar';
 import EstadoBadge, { type EstadoEvento } from '@/components/estado-badge';
 import FechaBloque from '@/components/fecha-bloque';
 import { Card, CardContent } from '@/components/ui/card';
-import { formatearHora } from '@/lib/fechas';
+import { horario } from '@/lib/fechas';
 import { cn } from '@/lib/utils';
 
 export interface EventoTarjetaData {
     id: number;
     titulo: string;
     fecha_inicio: string;
+    fecha_fin: string;
     cupo: number;
     estado: EstadoEvento;
     imagen_url: string | null;
@@ -52,7 +53,7 @@ export default function EventoTarjeta({ evento, href, mostrarEstado = true, aten
                             {evento.titulo}
                         </h3>
                         <p className="truncate text-sm text-muted-foreground">
-                            {evento.lugar.nombre}, {formatearHora(evento.fecha_inicio)} h
+                            {evento.lugar.nombre}, {horario(evento.fecha_inicio, evento.fecha_fin)} h
                         </p>
                         {!evento.solo_registrados && <p className="text-sm font-medium text-primary">Abierto al público</p>}
                     </div>

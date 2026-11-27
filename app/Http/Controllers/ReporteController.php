@@ -94,7 +94,7 @@ class ReporteController extends Controller
                 'cupo' => $evento->cupo,
                 'inscriptos' => $evento->inscriptos,
                 'asistentes' => $evento->asistentes,
-                'porcentaje' => $evento->yaPaso() && $evento->inscriptos > 0
+                'porcentaje' => $evento->terminado() && $evento->inscriptos > 0
                     ? (int) round($evento->asistentes * 100 / $evento->inscriptos)
                     : null,
                 'no_show' => $evento->estado === 'finalizado' && $evento->inscriptos > 0

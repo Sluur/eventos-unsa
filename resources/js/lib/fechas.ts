@@ -22,6 +22,9 @@ export const formatearFechaLarga = (fecha: string) =>
         hourCycle: 'h23',
     });
 
+export const formatearDia = (fecha: string) =>
+    new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+
 export const formatearHora = (fecha: string) =>
     new Date(fecha).toLocaleTimeString('es-AR', {
         timeZone: 'UTC',
@@ -29,6 +32,8 @@ export const formatearHora = (fecha: string) =>
         minute: '2-digit',
         hourCycle: 'h23',
     });
+
+export const horario = (inicio: string, fin: string) => `${formatearHora(inicio)} a ${formatearHora(fin)}`;
 
 export const diaDelMes = (fecha: string) =>
     new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit' });

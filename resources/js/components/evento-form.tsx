@@ -13,6 +13,17 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 
+const duraciones = [
+    { valor: '30', texto: '30 min' },
+    { valor: '60', texto: '1 h' },
+    { valor: '90', texto: '1 h 30' },
+    { valor: '120', texto: '2 h' },
+    { valor: '180', texto: '3 h' },
+    { valor: '240', texto: '4 h' },
+    { valor: '360', texto: '6 h' },
+    { valor: '480', texto: '8 h' },
+];
+
 export interface LugarOpcion {
     id: number;
     nombre: string;
@@ -29,6 +40,7 @@ export type EventoFormData = {
     titulo: string;
     descripcion: string;
     fecha_inicio: string;
+    duracion_minutos: string;
     inscripcion_hasta: string;
     categoria_id: string;
     lugar_id: string;
@@ -174,6 +186,21 @@ export default function EventoForm({
                         onChange={(e) => setData('fecha_inicio', e.target.value)}
                         aria-invalid={!!errors.fecha_inicio}
                     />
+                </FormField>
+
+                <FormField label="Duración" htmlFor="duracion_minutos" error={errors.duracion_minutos}>
+                    <Select value={data.duracion_minutos} onValueChange={(v) => setData('duracion_minutos', v)}>
+                        <SelectTrigger id="duracion_minutos" className="w-full" aria-invalid={!!errors.duracion_minutos}>
+                            <SelectValue placeholder="Elegí la duración" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {duraciones.map((d) => (
+                                <SelectItem key={d.valor} value={d.valor}>
+                                    {d.texto}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </FormField>
 
                 <FormField

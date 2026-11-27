@@ -14,7 +14,7 @@ class FinalizarEventos extends Command
     public function handle(): int
     {
         $cantidad = Evento::where('estado', 'publicado')
-            ->where('fecha_inicio', '<', now())
+            ->terminados()
             ->update(['estado' => 'finalizado']);
 
         $this->info("Eventos finalizados: {$cantidad}");

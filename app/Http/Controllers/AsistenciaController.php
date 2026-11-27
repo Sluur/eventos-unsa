@@ -48,7 +48,7 @@ class AsistenciaController extends Controller
             (clone $confirmadas)->update(['asistio' => false]);
             (clone $confirmadas)->whereIn('id', $presentes)->update(['asistio' => true]);
 
-            if ($evento->estado === 'publicado' && $evento->fecha_inicio->isPast()) {
+            if ($evento->estado === 'publicado' && $evento->terminado()) {
                 $evento->update(['estado' => 'finalizado']);
             }
         });

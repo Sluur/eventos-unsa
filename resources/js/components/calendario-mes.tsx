@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { EstadoEvento } from '@/components/estado-badge';
 import { Button } from '@/components/ui/button';
-import { capitalizar, formatearHora } from '@/lib/fechas';
+import { capitalizar, horario } from '@/lib/fechas';
 import { estaAtenuado } from '@/lib/eventos';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +10,7 @@ export interface EventoCalendario {
     id: number;
     titulo: string;
     fecha_inicio: string;
+    fecha_fin: string;
     estado: EstadoEvento;
     proximo: number;
     categoria: { id: number; nombre: string; color: string | null };
@@ -52,7 +53,7 @@ function Chip({ evento }: { evento: EventoCalendario }) {
                     : undefined
             }
         >
-            {formatearHora(evento.fecha_inicio)} {evento.titulo}
+            {horario(evento.fecha_inicio, evento.fecha_fin)} {evento.titulo}
         </Link>
     );
 }

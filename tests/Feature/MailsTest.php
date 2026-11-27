@@ -138,6 +138,7 @@ class MailsTest extends TestCase
             'titulo' => $evento->titulo,
             'descripcion' => $evento->descripcion,
             'fecha_inicio' => $evento->fecha_inicio->format('Y-m-d\TH:i'),
+            'duracion_minutos' => $evento->duracion_minutos,
             'categoria_id' => $evento->categoria_id,
             'lugar_id' => $evento->lugar_id,
             'cupo' => $evento->cupo,
@@ -164,15 +165,15 @@ class MailsTest extends TestCase
     public function test_b5_modificado_avisa_que_cambio()
     {
         $git = $this->evento('Git y GitHub para trabajos en grupo');
-        $magna = Lugar::where('nombre', 'Aula Magna')->value('id');
+        $laboratorio = Lugar::where('nombre', 'Laboratorio de Informática 1')->value('id');
 
         $this->actingAs($this->usuario('organizador@eventos.test'))
-            ->put("/eventos/{$git->id}", $this->datosEdicion($git, ['lugar_id' => $magna]))
+            ->put("/eventos/{$git->id}", $this->datosEdicion($git, ['lugar_id' => $laboratorio]))
             ->assertSessionHasNoErrors();
 
         Mail::assertQueued(EventoModificado::class, 3);
         Mail::assertQueued(EventoModificado::class, fn ($mail) => $mail->cambios === [
-            ['campo' => 'Lugar', 'antes' => 'Aula 101', 'ahora' => 'Aula Magna'],
+            ['campo' => 'Lugar', 'antes' => 'Aula 101', 'ahora' => 'Laboratorio de Informática 1'],
         ]);
     }
 

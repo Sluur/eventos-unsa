@@ -24,6 +24,7 @@ interface Evento {
     id: number;
     titulo: string;
     fecha_inicio: string;
+    fecha_fin: string;
     cupo: number;
     estado: EstadoEvento;
     imagen_url: string | null;

@@ -13,6 +13,7 @@ interface Evento {
     titulo: string;
     descripcion: string;
     fecha_inicio: string;
+    duracion_minutos: number;
     inscripcion_hasta: string | null;
     categoria_id: number;
     lugar_id: number;
@@ -44,6 +45,7 @@ export default function Edit({ evento, categorias, lugares, disertantes }: Props
         titulo: evento.titulo,
         descripcion: evento.descripcion,
         fecha_inicio: paraInput(evento.fecha_inicio),
+        duracion_minutos: String(evento.duracion_minutos),
         inscripcion_hasta: evento.inscripcion_hasta ? paraInput(evento.inscripcion_hasta) : '',
         categoria_id: String(evento.categoria_id),
         lugar_id: String(evento.lugar_id),
