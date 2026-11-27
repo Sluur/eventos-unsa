@@ -32,7 +32,7 @@ class InscripcionController extends Controller
                 return ['error' => 'Ya estás inscripto en este evento.'];
             }
 
-            $motivo = $evento->motivoSinInscripcion($evento->lugaresOcupados());
+            $motivo = $evento->motivoSinInscripcion($evento->lugaresOcupados(), $usuario);
             if ($motivo) {
                 return ['error' => $motivo];
             }

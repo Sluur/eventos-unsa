@@ -131,7 +131,31 @@ class Evento extends Model
         $query->whereRaw(self::sqlFin().($terminados ? ' < ?' : ' >= ?'), [now()]);
     }
 
-    public function motivoSinInscripcion(int $ocupados): ?string
+    public function scopeSolapadosCon(Builder $query, $inicio, $fin, ?int $excepto = null): void
+    {
+        $query->where('estado', '!=', 'cancelado')
+            ->where('fecha_inicio', '<', $fin)
+            ->whereRaw(self::sqlFin().' > ?', [$inicio])
+            ->when($excepto, fn ($q) => $q->whereKeyNot($excepto));
+    }
+
+    public function inscripcionSuperpuesta(?User $usuario = null, ?string $email = null, ?string $dni = null): ?Inscripcion
+    {
+        if (!$usuario && !$email && !$dni) {
+            return null;
+        }
+
+        return Inscripcion::activas()
+            ->when($usuario, fn ($q) => $q->where('user_id', $usuario->id))
+            ->when(!$usuario, fn ($q) => $q->where(fn ($q) => $q
+                ->when($email, fn ($q) => $q->orWhere('email_invitado', $email))
+                ->when($dni, fn ($q) => $q->orWhere('dni_invitado', $dni))))
+            ->whereHas('evento', fn ($q) => $q->solapadosCon($this->fecha_inicio, $this->fecha_fin, $this->id))
+            ->with('evento:id,titulo')
+            ->first();
+    }
+
+    public function motivoSinInscripcion(int $ocupados, ?User $usuario = null): ?string
     {
         if ($this->estado === 'cancelado') {
             return 'El evento fue cancelado.';
@@ -151,6 +175,11 @@ class Evento extends Model
 
         if ($ocupados >= $this->cupo) {
             return 'No quedan lugares disponibles.';
+        }
+
+        $superpuesta = $this->inscripcionSuperpuesta($usuario);
+        if ($superpuesta) {
+            return "Ya estás inscripto a «{$superpuesta->evento->titulo}» en ese horario.";
         }
 
         return null;

@@ -30,10 +30,12 @@ class InscripcionAprobacionTest extends TestCase
 
     private function eventoDe(string $categoria, int $cupo = 10): Evento
     {
+        $dias = Evento::count() + 5;
+
         return Evento::create([
             'titulo' => "Evento de {$categoria}",
             'descripcion' => 'Prueba',
-            'fecha_inicio' => now()->addDays(5),
+            'fecha_inicio' => now()->addDays($dias),
             'cupo' => $cupo,
             'estado' => 'publicado',
             'categoria_id' => Categoria::where('nombre', $categoria)->value('id'),

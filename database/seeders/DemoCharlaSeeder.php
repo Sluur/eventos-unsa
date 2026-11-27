@@ -52,6 +52,21 @@ class DemoCharlaSeeder extends Seeder
             ]);
         }
 
+        // se superpone con git para mostrar que no se puede estar inscripto a los dos
+        $markdown = Evento::create([
+            'titulo' => 'Documentar proyectos con Markdown',
+            'descripcion' => 'Cómo escribir un README claro y ordenar la documentación de un proyecto.',
+            'fecha_inicio' => now()->addDays(7)->setTime(19, 0),
+            'duracion_minutos' => 90,
+            'cupo' => 40,
+            'solo_registrados' => false,
+            'estado' => 'publicado',
+            'categoria_id' => $charla,
+            'lugar_id' => Lugar::where('nombre', 'Aula Magna')->value('id'),
+            'organizador_id' => $organizador->id,
+        ]);
+        $markdown->disertantes()->attach(Disertante::where('email', 'carlos@eventos.test')->pluck('id'));
+
         $inicio = now()->subDays(2)->setTime(18, 0);
 
         $sql = Evento::create([

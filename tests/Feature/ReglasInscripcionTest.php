@@ -87,7 +87,11 @@ class ReglasInscripcionTest extends TestCase
         $organizador = $this->usuario('organizador@eventos.test');
 
         $this->actingAs($organizador)->post('/eventos', $this->datosEvento(['titulo' => 'Cerrado']));
-        $this->actingAs($organizador)->post('/eventos', $this->datosEvento(['titulo' => 'Abierto', 'solo_registrados' => false]));
+        $this->actingAs($organizador)->post('/eventos', $this->datosEvento([
+            'titulo' => 'Abierto',
+            'solo_registrados' => false,
+            'fecha_inicio' => now()->addDays(6)->format('Y-m-d\TH:i'),
+        ]));
 
         $this->assertTrue(Evento::where('titulo', 'Cerrado')->first()->solo_registrados);
         $this->assertFalse(Evento::where('titulo', 'Abierto')->first()->solo_registrados);

@@ -182,7 +182,7 @@ class EventoController extends Controller
             'puedeInscribirse' => $usuario->can('inscribirse eventos'),
             'estaInscripto' => $estaInscripto,
             'miInscripcion' => $miInscripcion,
-            'motivoSinInscripcion' => $evento->motivoSinInscripcion($evento->inscriptos_count),
+            'motivoSinInscripcion' => $evento->motivoSinInscripcion($evento->inscriptos_count, $usuario),
             'yaPaso' => $evento->yaPaso(),
             'terminado' => $evento->terminado(),
             'inscripcionCerrada' => $evento->inscripcionCerrada(),

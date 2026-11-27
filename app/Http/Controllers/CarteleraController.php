@@ -85,6 +85,11 @@ class CarteleraController extends Controller
                 return ['error' => $motivo];
             }
 
+            $superpuesta = $evento->inscripcionSuperpuesta(null, $datos['email'], $datos['dni']);
+            if ($superpuesta) {
+                return ['error' => "Ya estás inscripto a «{$superpuesta->evento->titulo}» en ese horario."];
+            }
+
             $campos = [
                 'nombre_invitado' => $datos['nombre'],
                 'apellido_invitado' => $datos['apellido'],

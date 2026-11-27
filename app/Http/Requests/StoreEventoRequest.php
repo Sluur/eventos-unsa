@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Disertante;
 use App\Models\Evento;
 use App\Models\Lugar;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -49,6 +51,39 @@ class StoreEventoRequest extends FormRequest
                         'cupo',
                         "El cupo no puede superar la capacidad del lugar ({$lugar->capacidad})."
                     );
+                }
+            },
+            function (Validator $validator) {
+                if ($validator->errors()->hasAny(['fecha_inicio', 'duracion_minutos'])) {
+                    return;
+                }
+
+                $inicio = Carbon::parse($this->input('fecha_inicio'));
+                $fin = $inicio->copy()->addMinutes((int) $this->input('duracion_minutos'));
+                $solapados = fn () => Evento::solapadosCon($inicio, $fin, $this->route('evento')?->id);
+
+                if (!$validator->errors()->has('lugar_id')) {
+                    $ocupado = $solapados()->where('lugar_id', $this->input('lugar_id'))->with('lugar')->first();
+
+                    if ($ocupado) {
+                        $validator->errors()->add(
+                            'lugar_id',
+                            "El {$ocupado->lugar->nombre} ya está ocupado por «{$ocupado->titulo}» de {$ocupado->horario()}."
+                        );
+                    }
+                }
+
+                foreach (Disertante::whereIn('id', (array) $this->input('disertantes', []))->get() as $disertante) {
+                    $otro = $solapados()
+                        ->whereHas('disertantes', fn ($q) => $q->whereKey($disertante->id))
+                        ->first();
+
+                    if ($otro) {
+                        $validator->errors()->add(
+                            'disertantes',
+                            "{$disertante->nombre} {$disertante->apellido} ya da «{$otro->titulo}» en ese horario."
+                        );
+                    }
                 }
             },
         ];
