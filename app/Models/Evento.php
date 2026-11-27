@@ -15,7 +15,7 @@ class Evento extends Model
 {
     use HasFactory;
 
-    protected $appends = ['imagen_url', 'fecha_fin'];
+    protected $appends = ['imagen_url', 'resolucion_url', 'fecha_fin'];
 
     protected $fillable = [
         'imagen',
@@ -28,6 +28,8 @@ class Evento extends Model
         'solo_registrados',
         'estado',
         'motivo_cancelacion',
+        'resolucion_numero',
+        'resolucion_archivo',
         'categoria_id',
         'lugar_id',
         'organizador_id',
@@ -67,6 +69,18 @@ class Evento extends Model
     {
         if ($this->imagen) {
             Storage::disk('public')->delete($this->imagen);
+        }
+    }
+
+    protected function resolucionUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->resolucion_archivo ? Storage::disk('public')->url($this->resolucion_archivo) : null);
+    }
+
+    public function borrarResolucion(): void
+    {
+        if ($this->resolucion_archivo) {
+            Storage::disk('public')->delete($this->resolucion_archivo);
         }
     }
 

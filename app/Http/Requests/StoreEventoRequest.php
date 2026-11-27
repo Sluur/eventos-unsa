@@ -33,6 +33,8 @@ class StoreEventoRequest extends FormRequest
             'disertantes' => ['required', 'array', 'min:1'],
             'disertantes.*' => ['integer', Rule::exists('disertantes', 'id')->where('activo', true)],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'resolucion_numero' => ['nullable', 'string', 'max:100'],
+            'resolucion' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
         ];
     }
 
@@ -105,6 +107,8 @@ class StoreEventoRequest extends FormRequest
             'disertantes' => 'disertantes',
             'disertantes.*' => 'disertante',
             'imagen' => 'imagen',
+            'resolucion_numero' => 'número de resolución',
+            'resolucion' => 'resolución',
         ];
     }
 
@@ -131,6 +135,9 @@ class StoreEventoRequest extends FormRequest
             'imagen.mimes' => 'La imagen tiene que ser JPG, PNG o WEBP.',
             'imagen.max' => 'La imagen no puede pesar más de 2 MB.',
             'imagen.uploaded' => 'No se pudo subir la imagen. Probá con una de menos de 2 MB.',
+            'resolucion.mimes' => 'La resolución tiene que ser un PDF.',
+            'resolucion.max' => 'La resolución no puede pesar más de 10 MB.',
+            'resolucion.uploaded' => 'No se pudo subir la resolución. Probá con un PDF de menos de 10 MB.',
         ];
     }
 }

@@ -1,5 +1,5 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { ImageIcon, X } from 'lucide-react';
+import { FileText, ImageIcon, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import ArchivoInput from '@/components/archivo-input';
 import CategoriaReglas, { type ReglasCategoria } from '@/components/categoria-reglas';
@@ -50,6 +50,9 @@ export type EventoFormData = {
     estado: string;
     imagen: File | null;
     quitar_imagen: boolean;
+    resolucion_numero: string;
+    resolucion: File | null;
+    quitar_resolucion: boolean;
 };
 
 interface Props {
@@ -60,6 +63,7 @@ interface Props {
     onSubmit: (e: FormEvent) => void;
     ayudaCupo?: string;
     imagenActual?: string | null;
+    resolucionActual?: string | null;
     acciones: ReactNode;
 }
 
@@ -71,11 +75,13 @@ export default function EventoForm({
     onSubmit,
     ayudaCupo,
     imagenActual = null,
+    resolucionActual = null,
     acciones,
 }: Props) {
     const { data, setData, errors } = form;
     const [preview, setPreview] = useState<string | null>(null);
     const [inputKey, setInputKey] = useState(0);
+    const [resolucionKey, setResolucionKey] = useState(0);
 
     useEffect(() => {
         if (!data.imagen) {
@@ -93,6 +99,13 @@ export default function EventoForm({
         setData({ ...data, imagen: null, quitar_imagen: true });
         setInputKey((k) => k + 1);
     };
+    const quitarResolucion = () => {
+        setData({ ...data, resolucion: null, quitar_resolucion: true });
+        setResolucionKey((k) => k + 1);
+    };
+
+    const resolucionVisible = !data.resolucion && !data.quitar_resolucion ? resolucionActual : null;
+
     const lugarElegido = lugares.find((l) => String(l.id) === data.lugar_id);
     const categoriaElegida = categorias.find((c) => String(c.id) === data.categoria_id);
 
@@ -273,6 +286,51 @@ export default function EventoForm({
                     invalido={!!errors.disertantes}
                 />
             </FormField>
+
+            <div className="flex flex-col gap-4 border-t pt-5">
+                <div>
+                    <h3 className="font-medium">Resolución (opcional)</h3>
+                    <p className="text-sm text-muted-foreground">Si la actividad está aprobada por resolución, podés cargarla acá.</p>
+                </div>
+
+                <FormField label="Número" htmlFor="resolucion_numero" error={errors.resolucion_numero}>
+                    <Input
+                        id="resolucion_numero"
+                        placeholder="Res. CD N° 783/2025"
+                        value={data.resolucion_numero}
+                        onChange={(e) => setData('resolucion_numero', e.target.value)}
+                        aria-invalid={!!errors.resolucion_numero}
+                    />
+                </FormField>
+
+                <FormField label="Archivo" htmlFor="resolucion" error={errors.resolucion} ayuda="PDF de hasta 10 MB.">
+                    {resolucionVisible && (
+                        <div className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+                            <a
+                                href={resolucionVisible}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-2 font-medium hover:underline"
+                            >
+                                <FileText className="size-4 shrink-0" />
+                                Ver resolución actual
+                            </a>
+                            <Button type="button" size="sm" variant="secondary" onClick={quitarResolucion}>
+                                <X />
+                                Quitar
+                            </Button>
+                        </div>
+                    )}
+                    <ArchivoInput
+                        key={resolucionKey}
+                        id="resolucion"
+                        accept="application/pdf"
+                        onChange={(archivo) => setData('resolucion', archivo)}
+                        invalido={!!errors.resolucion}
+                        maxMb={10}
+                    />
+                </FormField>
+            </div>
 
             <InputError message={errors.estado} />
 

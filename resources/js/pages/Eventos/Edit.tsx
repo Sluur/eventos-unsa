@@ -21,6 +21,8 @@ interface Evento {
     solo_registrados: boolean;
     estado: EstadoEvento;
     imagen_url: string | null;
+    resolucion_numero: string | null;
+    resolucion_url: string | null;
     inscriptos_count: number;
     disertantes: { id: number }[];
 }
@@ -55,6 +57,9 @@ export default function Edit({ evento, categorias, lugares, disertantes }: Props
         estado: evento.estado,
         imagen: null,
         quitar_imagen: false,
+        resolucion_numero: evento.resolucion_numero ?? '',
+        resolucion: null,
+        quitar_resolucion: false,
     });
 
     const guardar = (estado: 'borrador' | 'publicado') => (e: FormEvent) => {
@@ -86,6 +91,7 @@ export default function Edit({ evento, categorias, lugares, disertantes }: Props
                             disertantes={disertantes}
                             onSubmit={guardar(esBorrador ? 'borrador' : 'publicado')}
                             imagenActual={evento.imagen_url}
+                            resolucionActual={evento.resolucion_url}
                             ayudaCupo={
                                 evento.inscriptos_count > 0
                                     ? `Ya hay ${evento.inscriptos_count} inscriptos, no puede ser menor.`

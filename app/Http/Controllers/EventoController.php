@@ -120,6 +120,8 @@ class EventoController extends Controller
             'categoria_id' => $datos['categoria_id'],
             'organizador_id' => $request->user()->id,
             'imagen' => $request->hasFile('imagen') ? $request->file('imagen')->store('eventos', 'public') : null,
+            'resolucion_numero' => $datos['resolucion_numero'] ?? null,
+            'resolucion_archivo' => $request->hasFile('resolucion') ? $request->file('resolucion')->store('resoluciones', 'public') : null,
         ]);
 
         $evento->disertantes()->sync($datos['disertantes'] ?? []);
@@ -248,7 +250,16 @@ class EventoController extends Controller
             'cupo' => $datos['cupo'],
             'solo_registrados' => $datos['solo_registrados'] ?? true,
             'estado' => $datos['estado'],
+            'resolucion_numero' => $datos['resolucion_numero'] ?? null,
         ]);
+
+        if ($request->hasFile('resolucion')) {
+            $evento->borrarResolucion();
+            $evento->update(['resolucion_archivo' => $request->file('resolucion')->store('resoluciones', 'public')]);
+        } elseif ($request->boolean('quitar_resolucion')) {
+            $evento->borrarResolucion();
+            $evento->update(['resolucion_archivo' => null]);
+        }
 
         if ($request->hasFile('imagen')) {
             $evento->borrarImagen();
@@ -322,6 +333,7 @@ class EventoController extends Controller
         }
 
         $evento->borrarImagen();
+        $evento->borrarResolucion();
         $evento->delete();
 
         return redirect()

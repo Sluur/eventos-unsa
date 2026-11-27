@@ -11,6 +11,7 @@ class UpdateEventoRequest extends StoreEventoRequest
     {
         $reglas = parent::rules();
         $reglas['quitar_imagen'] = ['boolean'];
+        $reglas['quitar_resolucion'] = ['boolean'];
         $evento = $this->route('evento');
 
         // un disertante inactivo que ya estaba en el evento se puede mantener

@@ -46,6 +46,9 @@ export default function Create({ categorias, lugares, disertantes, copia }: Prop
         estado: 'borrador',
         imagen: null,
         quitar_imagen: false,
+        resolucion_numero: '',
+        resolucion: null,
+        quitar_resolucion: false,
     });
 
     const guardar = (estado: 'borrador' | 'publicado') => (e: FormEvent) => {

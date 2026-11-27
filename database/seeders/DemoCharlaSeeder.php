@@ -229,7 +229,7 @@ class DemoCharlaSeeder extends Seeder
         foreach ($revision as $email => $datos) {
             $usuario = User::where('email', $email)->firstOrFail();
             $archivo = "inscripciones/evento-{$python->id}/certificado-{$usuario->id}.pdf";
-            Storage::disk('local')->put($archivo, $this->pdfDeEjemplo($usuario->name));
+            Storage::disk('local')->put($archivo, $this->pdfDeEjemplo("Certificado de alumno regular - {$usuario->name}"));
 
             Inscripcion::create([
                 ...$datos,
@@ -237,6 +237,16 @@ class DemoCharlaSeeder extends Seeder
                 'evento_id' => $python->id,
                 'archivo' => $archivo,
             ]);
+        }
+
+        foreach ([
+            [$git, 'Res. CD N° 783/2025'],
+            [$linux, 'Res. CD N° 512/2025'],
+        ] as [$evento, $numero]) {
+            $archivo = "resoluciones/resolucion-{$evento->id}.pdf";
+            // el pdf de ejemplo usa helvetica sin acentos
+            Storage::disk('public')->put($archivo, $this->pdfDeEjemplo('Resolucion '.str_replace('°', '', $numero)));
+            $evento->update(['resolucion_numero' => $numero, 'resolucion_archivo' => $archivo]);
         }
     }
 
@@ -248,9 +258,9 @@ class DemoCharlaSeeder extends Seeder
         return $destino;
     }
 
-    private function pdfDeEjemplo(string $nombre): string
+    private function pdfDeEjemplo(string $titulo): string
     {
-        $texto = "BT /F1 18 Tf 72 720 Td (Certificado de alumno regular - {$nombre}) Tj ET";
+        $texto = "BT /F1 18 Tf 72 720 Td ({$titulo}) Tj ET";
 
         $objetos = [
             '<< /Type /Catalog /Pages 2 0 R >>',

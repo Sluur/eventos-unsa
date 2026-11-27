@@ -20,6 +20,8 @@ export interface EventoPublico {
     cupo: number;
     solo_registrados: boolean;
     imagen_url: string | null;
+    resolucion_numero: string | null;
+    resolucion_url: string | null;
     inscriptos_count: number;
     categoria: ReglasCategoria & { id: number; nombre: string; color: string | null };
     lugar: { id: number; nombre: string; direccion: string | null };
@@ -84,6 +86,16 @@ export default function Show({ evento, motivoSinInscripcion, inscripcionCerrada 
                                         {evento.solo_registrados ? 'Solo usuarios registrados' : 'Abierto al público, también invitados'}
                                     </span>
                                 </EventoDato>
+                                {evento.resolucion_numero || evento.resolucion_url ? (
+                                    <EventoDato titulo="Resolución">
+                                        {evento.resolucion_numero && <span>{evento.resolucion_numero}</span>}
+                                        {evento.resolucion_url && (
+                                            <a href={evento.resolucion_url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+                                                Ver resolución (PDF)
+                                            </a>
+                                        )}
+                                    </EventoDato>
+                                ) : null}
                             </div>
                         </section>
 
