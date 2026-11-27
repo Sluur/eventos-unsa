@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Evento;
 use App\Models\Inscripcion;
 use App\Models\User;
+use App\Support\CertificadoPdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -170,6 +171,36 @@ class CertificadoTest extends TestCase
 
         $this->actingAs($alejandro)->get("/inscripciones/{$inscripcion->id}/certificado")->assertOk();
         $this->assertSame($primera, $inscripcion->fresh()->only(['certificado_numero', 'certificado_codigo']));
+    }
+
+    public function test_el_certificado_tiene_dni_horario_carga_horaria_y_resolucion()
+    {
+        $inscripcion = $this->inscripcion('Taller de Linux desde cero', 'alejandro@eventos.test');
+        $inscripcion->emitirCertificado();
+        $inscripcion->refresh();
+        config(['eventos.certificado.firma_nombre' => 'Dra. Ana Martínez', 'eventos.certificado.firma_cargo' => 'Decana']);
+
+        $datos = CertificadoPdf::datos($inscripcion->evento, $inscripcion->nombreDestino(), $inscripcion->dniTitular(), 'asistente', $inscripcion->certificado_numero, $inscripcion->certificado_codigo);
+        $html = view('pdf.certificado', $datos)->render();
+
+        $this->assertStringContainsString('DNI 44.222.333', $html);
+        $this->assertStringContainsString('asistió al taller', $html);
+        $this->assertStringContainsString('de 16:00', $html);
+        $this->assertStringContainsString('a 19:00 h', $html);
+        $this->assertStringContainsString('3 horas reloj', $html);
+        $this->assertStringContainsString('Actividad aprobada por Res. CD N° 512/2025.', $html);
+        $this->assertStringContainsString('Decana', $html);
+        $this->assertStringContainsString($inscripcion->certificado_numero, $html);
+        $this->assertStringContainsString("/certificados/verificar/{$inscripcion->certificado_codigo}", $html);
+
+        $sql = $this->inscripcion('Introducción a SQL', 'alejandro@eventos.test');
+        $sql->update(['certificado_numero' => 'EXA-2026-999999', 'certificado_codigo' => 'ABCDEFGHIJKL']);
+        config(['eventos.certificado.firma_nombre' => null, 'eventos.certificado.firma_cargo' => null]);
+        $html = view('pdf.certificado', CertificadoPdf::datos($sql->evento, 'Alejandro Haro', '44222333', 'asistente', 'EXA-2026-999999', 'ABCDEFGHIJKL'))->render();
+
+        $this->assertStringNotContainsString('Actividad aprobada', $html);
+        $this->assertStringNotContainsString('Decana', $html);
+        $this->assertStringContainsString('asistió a la charla', $html);
     }
 
     public function test_sin_dni_pide_completarlo_antes_del_certificado()

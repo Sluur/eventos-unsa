@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inscripcion;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\CertificadoPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -33,13 +33,15 @@ class CertificadoController extends Controller
 
         $inscripcion->emitirCertificado();
 
-        $evento = $inscripcion->evento->load(['categoria', 'lugar', 'disertantes', 'organizador']);
+        $datos = CertificadoPdf::datos(
+            $inscripcion->evento,
+            $inscripcion->nombreDestino(),
+            $inscripcion->dniTitular(),
+            'asistente',
+            $inscripcion->certificado_numero,
+            $inscripcion->certificado_codigo,
+        );
 
-        $pdf = Pdf::loadView('pdf.certificado', [
-            'nombre' => $inscripcion->nombreDestino(),
-            'evento' => $evento,
-        ])->setPaper('a4', 'landscape');
-
-        return $pdf->download('certificado-'.Str::slug($evento->titulo).'.pdf');
+        return CertificadoPdf::descargar($datos, 'certificado-'.Str::slug($inscripcion->evento->titulo).'.pdf');
     }
 }
