@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, ChartColumn, FileBarChart, LayoutDashboard, MapPin, Menu, Mic, Tags, Ticket } from 'lucide-react';
+import { CalendarDays, ChartColumn, FileBarChart, LayoutDashboard, MapPin, Menu, Mic, Presentation, Tags, Ticket } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -26,10 +26,11 @@ type Props = {
     breadcrumbs?: BreadcrumbItem[];
 };
 
-const menu: { item: NavItem; permiso?: string }[] = [
+const menu: { item: NavItem; permiso?: string; soloDisertantes?: boolean }[] = [
     { item: { title: 'Resumen', href: '/dashboard', icon: LayoutDashboard }, permiso: 'listar eventos' },
     { item: { title: 'Eventos', href: '/eventos', icon: CalendarDays }, permiso: 'listar eventos' },
     { item: { title: 'Mis inscripciones', href: '/mis-inscripciones', icon: Ticket }, permiso: 'inscribirse eventos' },
+    { item: { title: 'Mis eventos', href: '/mis-eventos', icon: Presentation }, soloDisertantes: true },
     { item: { title: 'Categorías', href: '/categorias', icon: Tags }, permiso: 'gestionar categorias' },
     { item: { title: 'Lugares', href: '/lugares', icon: MapPin }, permiso: 'gestionar lugares' },
     { item: { title: 'Disertantes', href: '/disertantes', icon: Mic }, permiso: 'gestionar disertantes' },
@@ -40,10 +41,12 @@ const menu: { item: NavItem; permiso?: string }[] = [
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
     const { auth } = page.props;
-    const permisos = (page.props as { permisos?: string[] }).permisos ?? [];
+    const { permisos = [], esDisertante = false } = page.props as { permisos?: string[]; esDisertante?: boolean };
     const getInitials = useInitials();
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const items = menu.filter((m) => !m.permiso || permisos.includes(m.permiso)).map((m) => m.item);
+    const items = menu
+        .filter((m) => (m.soloDisertantes ? esDisertante : !m.permiso || permisos.includes(m.permiso)))
+        .map((m) => m.item);
 
     const estaActivo = (href: NavItem['href']) => isCurrentOrParentUrl(href);
 

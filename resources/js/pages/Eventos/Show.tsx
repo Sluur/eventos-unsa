@@ -71,6 +71,7 @@ interface Inscripto {
 interface Props {
     evento: Evento;
     puedeGestionar: boolean;
+    puedeEditarContenido: boolean;
     inscriptos: Inscripto[];
     pendientes: number;
     mensajes: {
@@ -110,6 +111,7 @@ interface Props {
 export default function Show({
     evento,
     puedeGestionar,
+    puedeEditarContenido,
     inscriptos,
     pendientes,
     mensajes,
@@ -127,7 +129,7 @@ export default function Show({
 }: Props) {
     const permisos = (usePage().props as { permisos?: string[] }).permisos ?? [];
     const puedeTomarAsistencia =
-        puedeGestionar &&
+        puedeEditarContenido &&
         permisos.includes('tomar asistencia') &&
         ['publicado', 'finalizado'].includes(evento.estado);
     const sePuedeEditar = !['finalizado', 'cancelado'].includes(evento.estado);
@@ -135,8 +137,14 @@ export default function Show({
     const puedeEliminar = puedeGestionar && permisos.includes('eliminar eventos') && evento.estado !== 'finalizado';
     const puedeDuplicar = permisos.includes('crear eventos');
     const puedeRevisar = puedeGestionar && permisos.includes('revisar inscripciones');
-    const puedeMensajear = puedeGestionar && permisos.includes('editar eventos') && evento.estado !== 'borrador';
-    const puedeVerReportes = puedeGestionar && permisos.includes('ver reportes') && evento.estado !== 'borrador';
+    const puedeMensajear =
+        puedeEditarContenido &&
+        (permisos.includes('editar eventos') || permisos.includes('editar contenido evento')) &&
+        evento.estado !== 'borrador';
+    const puedeVerReportes = puedeEditarContenido && permisos.includes('ver reportes') && evento.estado !== 'borrador';
+    // el disertante no edita todo el evento, solo el contenido
+    const puedeEditarSoloContenido =
+        !puedeEditar && puedeEditarContenido && permisos.includes('editar contenido evento') && sePuedeEditar;
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Eventos', href: '/eventos' },
@@ -195,7 +203,7 @@ export default function Show({
                     </div>
                 </div>
 
-                {(puedeRevisar || puedeTomarAsistencia || puedeMensajear || puedeVerReportes || puedeEditar || puedeDuplicar || puedeEliminar) && (
+                {(puedeRevisar || puedeTomarAsistencia || puedeMensajear || puedeVerReportes || puedeEditar || puedeEditarSoloContenido || puedeDuplicar || puedeEliminar) && (
                     <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex flex-wrap gap-2">
                             {puedeRevisar && (
@@ -232,6 +240,14 @@ export default function Show({
                             )}
                         </div>
                         <div className="flex flex-wrap gap-2">
+                            {puedeEditarSoloContenido && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={`/eventos/${evento.id}/contenido`}>
+                                        <Pencil />
+                                        Editar contenido
+                                    </Link>
+                                </Button>
+                            )}
                             {puedeEditar && (
                                 <Button variant="outline" size="sm" asChild>
                                     <Link href={`/eventos/${evento.id}/edit`}>
@@ -477,7 +493,7 @@ export default function Show({
                     </section>
                 </div>
 
-                {puedeGestionar && (
+                {puedeEditarContenido && (
                     <Card className="gap-0 pb-0">
                         <CardHeader className="pb-4">
                             <CardTitle>Inscriptos ({inscriptos.length})</CardTitle>
@@ -547,7 +563,7 @@ export default function Show({
                     </section>
                 )}
 
-                {puedeGestionar && (
+                {puedeEditarContenido && (
                     <section className="flex flex-col gap-4 border-t pt-6">
                         <h2 className="text-lg font-semibold">Mensajes enviados</h2>
                         {mensajes.length === 0 ? (

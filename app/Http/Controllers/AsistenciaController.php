@@ -15,7 +15,7 @@ class AsistenciaController extends Controller
     #[Middleware('permission:tomar asistencia')]
     public function edit(Request $request, Evento $evento)
     {
-        abort_unless($evento->puedeGestionar($request->user()), 403);
+        abort_unless($evento->puedeEditarContenido($request->user()), 403);
 
         $inscriptos = $evento->inscripciones()
             ->with('user:id,name,email')
@@ -33,7 +33,7 @@ class AsistenciaController extends Controller
     #[Middleware('permission:tomar asistencia')]
     public function update(GuardarAsistenciaRequest $request, Evento $evento)
     {
-        abort_unless($evento->puedeGestionar($request->user()), 403);
+        abort_unless($evento->puedeEditarContenido($request->user()), 403);
 
         $presentes = $request->validated()['asistentes'] ?? [];
 

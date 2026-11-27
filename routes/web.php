@@ -10,10 +10,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisertanteController;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\EstadisticaController;
+use App\Http\Controllers\EventoContenidoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\InscripcionController;
 use App\Http\Controllers\LugarController;
 use App\Http\Controllers\MensajeEventoController;
+use App\Http\Controllers\MisEventosController;
 use App\Http\Controllers\MisInscripcionesController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ReporteInscriptosController;
@@ -36,8 +38,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('mis-inscripciones', [MisInscripcionesController::class, 'index'])->name('mis-inscripciones');
+    Route::get('mis-eventos', [MisEventosController::class, 'index'])->name('mis-eventos');
     Route::get('eventos/exportar', [EventoController::class, 'exportar'])->name('eventos.exportar');
     Route::resource('eventos', EventoController::class);
+    Route::get('eventos/{evento}/contenido', [EventoContenidoController::class, 'edit'])->name('eventos.contenido.edit');
+    Route::put('eventos/{evento}/contenido', [EventoContenidoController::class, 'update'])->name('eventos.contenido.update');
     Route::patch('eventos/{evento}/cancelar', [EventoController::class, 'cancelar'])->name('eventos.cancelar');
     Route::post('eventos/{evento}/inscripcion', [InscripcionController::class, 'store'])->name('eventos.inscripcion.store');
     Route::delete('eventos/{evento}/inscripcion', [InscripcionController::class, 'destroy'])->name('eventos.inscripcion.destroy');

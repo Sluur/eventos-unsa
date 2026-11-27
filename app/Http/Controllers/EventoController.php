@@ -152,7 +152,8 @@ class EventoController extends Controller
         $estaInscripto = $miInscripcion?->estaActiva() ?? false;
 
         $visible = in_array($evento->estado, ['publicado', 'finalizado'], true)
-            || ($evento->estado === 'cancelado' && $estaInscripto);
+            || ($evento->estado === 'cancelado' && $estaInscripto)
+            || $evento->esDisertante($usuario);
 
         if (!$usuario->can('crear eventos') && !$visible) {
             abort(404);
@@ -164,8 +165,9 @@ class EventoController extends Controller
             }]);
 
         $puedeGestionar = $evento->puedeGestionar($usuario);
+        $puedeEditarContenido = $evento->puedeEditarContenido($usuario);
 
-        $inscriptos = $puedeGestionar
+        $inscriptos = $puedeEditarContenido
             ? $evento->inscripciones()
                 ->with('user:id,name,email')
                 ->where('estado', 'confirmada')
@@ -176,9 +178,10 @@ class EventoController extends Controller
         return Inertia::render('Eventos/Show', [
             'evento' => $evento,
             'puedeGestionar' => $puedeGestionar,
+            'puedeEditarContenido' => $puedeEditarContenido,
             'inscriptos' => $inscriptos,
             'pendientes' => $puedeGestionar ? $evento->inscripciones()->where('estado', 'pendiente')->count() : 0,
-            'mensajes' => $puedeGestionar
+            'mensajes' => $puedeEditarContenido
                 ? $evento->mensajes()->with('autor:id,name')->latest()->get()
                 : [],
             'puedeInscribirse' => $usuario->can('inscribirse eventos'),
@@ -188,8 +191,8 @@ class EventoController extends Controller
             'yaPaso' => $evento->yaPaso(),
             'terminado' => $evento->terminado(),
             'inscripcionCerrada' => $evento->inscripcionCerrada(),
-            'encuesta' => $puedeGestionar ? $this->resultadosEncuesta($evento) : null,
-            'asistencia' => $puedeGestionar && $evento->estado === 'finalizado' ? $this->asistencia($evento) : null,
+            'encuesta' => $puedeEditarContenido ? $this->resultadosEncuesta($evento) : null,
+            'asistencia' => $puedeEditarContenido && $evento->estado === 'finalizado' ? $this->asistencia($evento) : null,
             'sigueCategoria' => $usuario->categoriasSeguidas()->whereKey($evento->categoria_id)->exists(),
             'disertantesSeguidos' => $usuario->disertantesSeguidos()
                 ->whereIn('disertantes.id', $evento->disertantes->pluck('id'))

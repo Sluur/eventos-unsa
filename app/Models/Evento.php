@@ -277,4 +277,21 @@ class Evento extends Model
     {
         return $this->organizador_id === $usuario->id || $usuario->hasRole('admin');
     }
+
+    public function esDisertante(User $usuario): bool
+    {
+        return $this->disertantes()->where('user_id', $usuario->id)->exists();
+    }
+
+    // el disertante puede tocar el contenido, la asistencia y los reportes, pero no fecha, lugar ni cupo
+    public function puedeEditarContenido(User $usuario): bool
+    {
+        return $this->puedeGestionar($usuario) || $this->esDisertante($usuario);
+    }
+
+    public function scopeACargoDe(Builder $query, User $usuario): void
+    {
+        $query->where(fn ($q) => $q->where('organizador_id', $usuario->id)
+            ->orWhereHas('disertantes', fn ($d) => $d->where('user_id', $usuario->id)));
+    }
 }

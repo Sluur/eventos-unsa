@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'permisos' => fn () => $request->user()?->getAllPermissions()->pluck('name') ?? [],
+            'esDisertante' => fn () => (bool) $request->user()?->disertante()->exists(),
         ];
     }
 }

@@ -22,7 +22,7 @@ class ReporteInscriptosController extends Controller
     #[Middleware('permission:ver reportes')]
     public function pdf(Request $request, Evento $evento)
     {
-        abort_unless($evento->puedeGestionar($request->user()), 403);
+        abort_unless($evento->puedeEditarContenido($request->user()), 403);
 
         $estado = $this->estado($request);
 
@@ -40,7 +40,7 @@ class ReporteInscriptosController extends Controller
     #[Middleware('permission:ver reportes')]
     public function excel(Request $request, Evento $evento)
     {
-        abort_unless($evento->puedeGestionar($request->user()), 403);
+        abort_unless($evento->puedeEditarContenido($request->user()), 403);
 
         $estado = $this->estado($request);
 
@@ -53,7 +53,7 @@ class ReporteInscriptosController extends Controller
     #[Middleware('permission:ver reportes')]
     public function planilla(Request $request, Evento $evento)
     {
-        abort_unless($evento->puedeGestionar($request->user()), 403);
+        abort_unless($evento->puedeEditarContenido($request->user()), 403);
 
         $evento->load(['categoria', 'lugar', 'organizador']);
 

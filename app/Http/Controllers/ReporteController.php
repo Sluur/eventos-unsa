@@ -79,7 +79,7 @@ class ReporteController extends Controller
                 Carbon::parse($filtros['hasta'])->endOfDay(),
             ])
             ->when($filtros['categoria'] !== '', fn ($q) => $q->where('categoria_id', $filtros['categoria']))
-            ->when(!$usuario->hasRole('admin'), fn ($q) => $q->where('organizador_id', $usuario->id))
+            ->when(!$usuario->hasRole('admin'), fn ($q) => $q->aCargoDe($usuario))
             ->withCount([
                 'inscripciones as inscriptos' => fn ($q) => $q->where('estado', 'confirmada'),
                 'inscripciones as asistentes' => fn ($q) => $q->where('estado', 'confirmada')->where('asistio', true),

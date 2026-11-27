@@ -10,10 +10,10 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 
 class MensajeEventoController extends Controller
 {
-    #[Middleware('permission:editar eventos')]
+    #[Middleware('permission:editar eventos|editar contenido evento')]
     public function store(StoreMensajeEventoRequest $request, Evento $evento)
     {
-        abort_unless($evento->puedeGestionar($request->user()), 403);
+        abort_unless($evento->puedeEditarContenido($request->user()), 403);
 
         $datos = $request->validated();
 
